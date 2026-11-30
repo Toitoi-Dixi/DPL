@@ -3030,10 +3030,60 @@ if (konflikt) {
                 new Date(von)
             ) / 86400000
         ) + 1;
+const betroffeneDienste = [];
+
+const tag = new Date(von + "T00:00:00");
+const letzterTag = new Date(bis + "T00:00:00");
+
+while (tag <= letzterTag) {
+
+    const datum =
+        tag.getFullYear() + "-" +
+        String(tag.getMonth() + 1).padStart(2, "0") + "-" +
+        String(tag.getDate()).padStart(2, "0");
+
+    const wochentag = [
+        "Sonntag", "Montag", "Dienstag",
+        "Mittwoch", "Donnerstag",
+        "Freitag", "Samstag"
+    ][tag.getDay()];
+
+    const eintrag = plan[getKey(fahrer, datum)];
+
+    const matrix = wochenmatrix.find(
+        w =>
+            w.fahrer === fahrer &&
+            w.wochentag === wochentag
+    );
+
+    let dienst = "";
+
+    if (eintrag) {
+        if (eintrag.art === "Dienst") {
+            dienst = eintrag.dienst || "";
+        }
+    } else {
+        dienst = matrix?.dienst || "";
+    }
+
+    if (dienst) {
+        betroffeneDienste.push(
+            datum + " | " + dienst
+        );
+    }
+
+    tag.setDate(tag.getDate() + 1);
+}
+
+const bisherigeEinteilung =
+    betroffeneDienste.length > 0
+        ? betroffeneDienste.join("<br>")
+        : "Keine Dienste betroffen";
+
 bestaetigeDplAenderung(
     fahrer,
     von + " bis " + bis,
-    "Bisherige Einteilung",
+    bisherigeEinteilung,
     art,
     async function () {
     const { error } =
