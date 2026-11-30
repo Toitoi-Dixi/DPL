@@ -3102,59 +3102,60 @@ ladePlan();
 );
 }
 async function fehlzeitLoeschen(id) {
-  const { data, error } = await supabaseClient
-    .from("Fehlzeiten_Log")
-    .update({
-        status: "Aufgehoben"
-    })
-    .eq("id", id)
-    .eq("status", "Aktiv")
-    .select("id");
 
-    if (error) {
-        console.error("Fehlzeit konnte nicht gelöscht werden:", error);
-        zeigeMeldung("❌ Fehlzeit konnte nicht gelöscht werden");
+    const fehlzeit = fehlzeiten.find(
+        f => String(f.id) === String(id)
+    );
+
+    if (!fehlzeit) {
+        zeigeMeldung("Fehlzeit nicht gefunden");
         return;
     }
 
-    if (!data || data.length === 0) {
-        zeigeMeldung("❌ Fehlzeit wurde nicht gelöscht");
-        return;
-    }
+    bestaetigeDplAenderung(
+        fehlzeit.fahrer,
+        fehlzeit.von + " bis " + fehlzeit.bis,
+        fehlzeit.art,
+        "Fehlzeit aufheben",
 
-    await ladePlanung();
-    await ladeFehlzeiten();
-    ladePlan();
+        async function () {
 
-    // Die Liste im geöffneten Fenster sofort aktualisieren.
-    aktuelleAbwesenheiten();
+            const { data, error } = await supabaseClient
+                .from("Fehlzeiten_Log")
+                .update({
+                    status: "Aufgehoben"
+                })
+                .eq("id", id)
+                .eq("status", "Aktiv")
+                .select("id");
 
-    zeigeMeldung("✅ Fehlzeit gelöscht");
-}
-async function ausgewaehlteFehlzeitLoeschen() {
-    if (ausgewaehlteFehlzeitId === null) {
-        zeigeMeldung("⚠️ Bitte zuerst eine Fehlzeit auswählen");
-        return;
-    }
+            if (error) {
+                console.error(error);
+                zeigeMeldung(
+                    "❌ Fehlzeit konnte nicht aufgehoben werden"
+                );
+                return;
+            }
 
-    await fehlzeitLoeschen(ausgewaehlteFehlzeitId);
-    ausgewaehlteFehlzeitId = null;
-}
-async function ladeFehlzeiten() {
+            if (!data || data.length === 0) {
+                zeigeMeldung(
+                    "❌ Keine aktive Fehlzeit gefunden"
+                );
+                return;
+            }
 
-    const { data, error } =
-        await supabaseClient
-            .from("Fehlzeiten_Log")
-           .select("*")
-.eq("status", "Aktiv");
+            await ladePlanung();
+            await ladeFehlzeiten();
 
-    if (error) {
-        console.log(error);
-        fehlzeiten = [];
-        return;
-    }
+            ladePlan();
 
-    fehlzeiten = data || [];
+            aktuelleAbwesenheiten();
+
+            zeigeMeldung(
+                "✅ Fehlzeit aufgehoben"
+            );
+        }
+    );
 }
 function aktuellAbwesendeAnzeigen() {
 
