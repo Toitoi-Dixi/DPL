@@ -3030,7 +3030,12 @@ if (konflikt) {
                 new Date(von)
             ) / 86400000
         ) + 1;
-
+bestaetigeDplAenderung(
+    fahrer,
+    von + " bis " + bis,
+    "Bisherige Einteilung",
+    art,
+    async function () {
     const { error } =
         await supabaseClient
             .from("Fehlzeiten_Log")
@@ -3093,6 +3098,8 @@ ladePlan();
         "✅ Fehlzeit gespeichert"
     );
 
+    }
+);
 }
 async function fehlzeitLoeschen(id) {
     const { data, error } = await supabaseClient
