@@ -3157,6 +3157,22 @@ async function fehlzeitLoeschen(id) {
         }
     );
 }
+async function ladeFehlzeiten() {
+
+    const { data, error } =
+        await supabaseClient
+            .from("Fehlzeiten_Log")
+            .select("*")
+            .eq("status", "Aktiv");
+
+    if (error) {
+        console.log(error);
+        fehlzeiten = [];
+        return;
+    }
+
+    fehlzeiten = data || [];
+}
 function aktuellAbwesendeAnzeigen() {
 
     const container =
