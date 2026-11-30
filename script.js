@@ -3102,11 +3102,14 @@ ladePlan();
 );
 }
 async function fehlzeitLoeschen(id) {
-    const { data, error } = await supabaseClient
-        .from("Fehlzeiten_Log")
-        .delete()
-        .eq("id", id)
-        .select("id");
+  const { data, error } = await supabaseClient
+    .from("Fehlzeiten_Log")
+    .update({
+        status: "Aufgehoben"
+    })
+    .eq("id", id)
+    .eq("status", "Aktiv")
+    .select("id");
 
     if (error) {
         console.error("Fehlzeit konnte nicht gelöscht werden:", error);
@@ -3142,7 +3145,8 @@ async function ladeFehlzeiten() {
     const { data, error } =
         await supabaseClient
             .from("Fehlzeiten_Log")
-            .select("*");
+           .select("*")
+.eq("status", "Aktiv");
 
     if (error) {
         console.log(error);
