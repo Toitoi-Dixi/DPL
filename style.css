@@ -384,3 +384,8 @@ th {
     line-height: 1.6;
     overflow-wrap: break-word;
 }
+/* Sicherheitsabfrage immer im Vordergrund */
+
+#konfliktOverlay {
+    z-index: 9999;
+}
