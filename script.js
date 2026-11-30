@@ -127,14 +127,13 @@ function findeDienstKonflikt(
 
     for (const key in plan) {
 
-        const eintrag =
-            plan[key];
+        const eintrag = plan[key];
 
-        const fahrer =
-            key.split("_")[0];
+        const trenner = key.lastIndexOf("_");
 
-        const planDatum =
-            key.split("_")[1];
+        const fahrer = key.slice(0, trenner);
+
+        const planDatum = key.slice(trenner + 1);
 
         if (
             fahrer !== aktuellerFahrer &&
@@ -142,15 +141,11 @@ function findeDienstKonflikt(
             eintrag.art === "Dienst" &&
             eintrag.dienst === dienst
         ) {
-
             return fahrer;
-
         }
-
     }
 
     return null;
-
 }
 function istDienstVerplant(
     dienst,
