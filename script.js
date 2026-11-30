@@ -1213,6 +1213,27 @@ async function speichernZelle() {
 /* ==========================
    OFFENE DIENSTE
 ========================== */
+let gespeicherteOffeneDienste = [];
+async function ladeGespeicherteOffeneDienste() {
+
+    const { data, error } =
+        await supabaseClient
+            .from("Offene_Dienste")
+            .select("datum, dienst");
+
+    if (error) {
+        console.log(error);
+
+        zeigeMeldung(
+            "Fehler beim Laden offener Dienste"
+        );
+
+        return;
+    }
+
+    gespeicherteOffeneDienste = data || [];
+
+}
 function offeneDiensteErmitteln() {
 
     const liste = [];
@@ -1295,12 +1316,16 @@ if (
     }
 
 }
-          
-        else if (
-            eintrag.art === "Dienst" &&
-            wmEintrag &&
-            wmEintrag.dienst !== eintrag.dienst
-        ) {
+    else if (
+    eintrag.art === "Dienst" &&
+    wmEintrag?.dienst &&
+    wmEintrag.dienst !== eintrag.dienst &&
+    !istDienstVerplant(
+        wmEintrag.dienst,
+        datum
+    )
+)      
+     {
 
             liste.push({
                 datum: datum,
@@ -1363,6 +1388,25 @@ fehlzeiten.forEach(fehlzeit => {
 
         datum.setDate(datum.getDate() + 1);
     }
+});
+    // Gespeicherte offene Dienste ergänzen
+gespeicherteOffeneDienste.forEach(eintrag => {
+
+    if (
+        eintrag.dienst &&
+        !istDienstVerplant(
+            eintrag.dienst,
+            eintrag.datum
+        )
+    ) {
+
+        liste.push({
+            datum: eintrag.datum,
+            dienst: eintrag.dienst
+        });
+
+    }
+
 });
 const eindeutig = [];
 
@@ -2090,6 +2134,7 @@ await ladeDienste();
 await ladeFahrzeuge();
 await ladeWochenmatrix();
 await ladePlanung();
+  await ladeGespeicherteOffeneDienste();  
 await ladeFehlzeiten(); 
 await ladeFahrer();
     fuelleStandorte();
