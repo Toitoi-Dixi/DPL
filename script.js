@@ -296,6 +296,28 @@ function zeigeKonflikt(
         "flex";
 
 }
+function bestaetigeDplAenderung(
+    fahrer,
+    datum,
+    alterWert,
+    neuerWert,
+    callback
+) {
+
+    const text =
+        "Fahrer: " + fahrer + "<br>" +
+        "Datum: " + datum + "<br><br>" +
+        "Bisher: " + alterWert + "<br>" +
+        "Neu: " + neuerWert + "<br><br>" +
+        "Änderung wirklich speichern?";
+
+    zeigeKonflikt(
+        "Dienstplanänderung bestätigen",
+        text,
+        "Änderung speichern",
+        callback
+    );
+}
 function konfliktFortfahren() {
 
     document.getElementById(
