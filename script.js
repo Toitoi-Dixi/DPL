@@ -1128,49 +1128,40 @@ async function speicherePlanEintrag(
 }
 async function speichernZelle() {
 
-  const art =
-    document.getElementById(
-        "artInput"
-    ).value; 
+    const art =
+        document.getElementById("artInput").value;
 
     const dienst =
-        document.getElementById(
-            "dienstInput"
-        ).value;
+        document.getElementById("dienstInput").value;
 
     const fahrzeug =
-    document.getElementById(
-        "fahrzeugInput"
-    ).value;
+        document.getElementById("fahrzeugInput").value;
 
     const key =
-        getKey(aktuellerFahrer, aktuellesDatum
-        );
-    const alterEintrag =
-    plan[key];
-if (
-    art === "Dienst" &&
-    dienst
-) {
+        getKey(aktuellerFahrer, aktuellesDatum);
 
-    const konflikt =
-        findeDienstKonflikt(
-            dienst,
-            aktuellesDatum,
-            aktuellerFahrer
-        );
+    const alterEintrag = plan[key];
 
-    if (konflikt) {
+    const alterWert =
+        (alterEintrag?.art || "Leer") +
+        " | " +
+        (alterEintrag?.dienst || "") +
+        " | Fahrzeug: " +
+        (alterEintrag?.fahrzeug || "");
 
-   zeigeKonflikt(
+    const neuerWert =
+        art +
+        " | " +
+        dienst +
+        " | Fahrzeug: " +
+        fahrzeug;
 
-    "Dienst bereits verplant",
+    if (alterWert === neuerWert) {
+        zeigeMeldung("Keine Änderung vorhanden");
+        return;
+    }
 
-    konflikt,
-
-    "Trotzdem speichern",
-
-    async function () {
+    const speichern = async function () {
 
         await speicherePlanEintrag(
             key,
@@ -1180,23 +1171,44 @@ if (
             alterEintrag
         );
 
+    };
+
+    const bestaetigen = function () {
+
+        bestaetigeDplAenderung(
+            aktuellerFahrer,
+            aktuellesDatum,
+            alterWert,
+            neuerWert,
+            speichern
+        );
+
+    };
+
+    if (art === "Dienst" && dienst) {
+
+        const konflikt = findeDienstKonflikt(
+            dienst,
+            aktuellesDatum,
+            aktuellerFahrer
+        );
+
+        if (konflikt) {
+
+            zeigeKonflikt(
+                "Dienst bereits verplant",
+                "Dieser Dienst ist bereits bei " +
+                konflikt +
+                " eingeteilt.",
+                "Trotzdem fortfahren",
+                bestaetigen
+            );
+
+            return;
+        }
     }
 
-);
-
-        return;
-
-    }
-
-}
-
-await speicherePlanEintrag(
-    key,
-    art,
-    dienst,
-    fahrzeug,
-    alterEintrag
-);
+    bestaetigen();
 }
 /* ==========================
    OFFENE DIENSTE
