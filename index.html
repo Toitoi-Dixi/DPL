@@ -561,7 +561,71 @@ Schließen
     </div>
 
 </div>                    
-        
+        <!-- DIENSTTEILUNG -->
+
+<div id="dienstteilungOverlay" class="modalOverlay">
+
+    <div class="dienstteilungFenster">
+
+        <h2>✂️ Dienstteilung</h2>
+
+        <div class="dienstteilungBereich">
+
+            <h3>1. Dienst auswählen</h3>
+
+            <label for="teilungDatum">Datum</label>
+            <input type="date" id="teilungDatum">
+
+            <label for="teilungDienst">Dienst</label>
+            <select id="teilungDienst"></select>
+
+        </div>
+
+        <div class="dienstteilungSpalten">
+
+            <div class="dienstteilungBereich">
+
+                <h3>Teil 1</h3>
+
+                <label for="teilungFahrer1">Fahrer</label>
+                <select id="teilungFahrer1"></select>
+
+                <label for="teilungFahrzeug1">Fahrzeug</label>
+                <select id="teilungFahrzeug1"></select>
+
+            </div>
+
+            <div class="dienstteilungBereich">
+
+                <h3>Teil 2</h3>
+
+                <label for="teilungFahrer2">Fahrer</label>
+                <select id="teilungFahrer2"></select>
+
+                <label for="teilungFahrzeug2">Fahrzeug</label>
+                <select id="teilungFahrzeug2"></select>
+
+            </div>
+
+        </div>
+
+        <div class="modalButtons">
+
+            <button type="button"
+                onclick="dienstteilungSpeichern()">
+                ✅ Teilung speichern
+            </button>
+
+            <button type="button"
+                onclick="dienstteilungSchliessen()">
+                ❌ Abbrechen
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
     <div id="meldung"></div>
 
 
