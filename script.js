@@ -1716,11 +1716,26 @@ function offeneDiensteAnzeigen() {
 
 }
 let dragDropDaten = null;
-function dienstAblegen(event, fahrer, datum) {
+async function dienstAblegen(event, fahrer, datum) {
 
     event.preventDefault();
     event.stopPropagation();
-
+if (
+    document.getElementById("modalOverlay").style.display === "flex"
+) {
+    zeigeMeldung(
+        "⚠️ Bitte zuerst die geöffnete Zellenbearbeitung schließen"
+    );
+    return;
+}
+    if (
+    document.getElementById("dragDropOverlay").style.display === "flex"
+) {
+    zeigeMeldung(
+        "⚠️ Bitte zuerst die aktuelle Dienstzuweisung abschließen"
+    );
+    return;
+}
     const datenText =
         event.dataTransfer.getData("text/plain");
 
@@ -1781,13 +1796,31 @@ if (planEintrag) {
 
 console.log("Bestehender Dienst:", bestehenderDienst);
  if (bestehenderDienst) {
+const { data: sperreErhalten, error: sperrFehler } =
+    await supabaseClient.rpc("dpl_zelle_sperren", {
+        p_fahrer: fahrer,
+        p_datum: datum
+    });
 
-    dragDropDaten = {
-        fahrer: fahrer,
-        datum: datum,
-        dienst: daten.dienst,
-        bisherigerDienst: bestehenderDienst
-    };
+if (sperrFehler || sperreErhalten !== true) {
+    console.error("Drag & Drop Sperrprüfung:", sperrFehler);
+
+    zeigeMeldung(
+        "🔒 Diese Zelle wird bereits bearbeitet"
+    );
+
+    return;
+}
+     starteSperrVerlaengerung(fahrer, datum);
+dragDropDaten = {
+    fahrer: fahrer,
+    datum: datum,
+    dienst: daten.dienst,
+    bisherigerDienst: bestehenderDienst,
+    plan_id: planEintrag?.id || null,
+    plan_updated_at: planEintrag?.updated_at || null,
+    matrix_updated_at: matrixEintrag?.updated_at || null
+};
 
 
 const bisherigesFahrzeug =
@@ -1819,35 +1852,78 @@ document.getElementById("dragDropFahrzeugBereich")
         "Dienst erkannt: " + daten.dienst
     );
 }
-function dragDropAbbrechen() {
-
+async function dragDropAbbrechen() {
+if (sperrIntervall !== null) {
+    clearInterval(sperrIntervall);
+    sperrIntervall = null;
+}
     document.getElementById("dragDropOverlay")
         .style.display = "none";
 
-    dragDropDaten = null;
+    if (dragDropDaten) {
 
+        const { error } = await supabaseClient.rpc(
+            "dpl_zelle_freigeben",
+            {
+                p_fahrer: dragDropDaten.fahrer,
+                p_datum: dragDropDaten.datum
+            }
+        );
+
+        if (error) {
+            console.error(
+                "Drag & Drop Sperre konnte nicht freigegeben werden:",
+                error
+            );
+        }
+    }
+
+    dragDropDaten = null;
 }
-function dragDropErsetzen() {
+async function dragDropErsetzen() {
 
     if (!dragDropDaten) {
         return;
     }
-const neuesFahrzeug =
-    document.getElementById("dragDropFahrzeug").value;
 
-console.log("Ausgewähltes Fahrzeug:", neuesFahrzeug);
+    const neuesFahrzeug =
+        document.getElementById("dragDropFahrzeug").value;
+
     console.log("Dienst ersetzen:", {
         fahrer: dragDropDaten.fahrer,
         datum: dragDropDaten.datum,
         alterDienst: dragDropDaten.bisherigerDienst,
-        neuerDienst: dragDropDaten.dienst
+        neuerDienst: dragDropDaten.dienst,
+        fahrzeug: neuesFahrzeug
     });
 
-    zeigeMeldung(
-        "Dienst ersetzen vorbereitet"
-    );
+  const { error } = await supabaseClient.rpc(
+    "dpl_aenderung_speichern",
+    {
+        p_fahrer: dragDropDaten.fahrer,
+        p_datum: dragDropDaten.datum,
+        p_neuer_dienst: dragDropDaten.dienst,
+        p_fahrzeug: neuesFahrzeug,
+        p_plan_id: dragDropDaten.plan_id,
+        p_plan_updated_at: dragDropDaten.plan_updated_at,
+        p_matrix_updated_at: dragDropDaten.matrix_updated_at
+    }
+);
 
-    dragDropAbbrechen();
+if (error) {
+    console.error(error);
+    zeigeMeldung("❌ Dienstwechsel konnte nicht gespeichert werden");
+    return;
+}
+
+await ladePlanung();
+await ladeGespeicherteOffeneDienste();
+
+await dragDropAbbrechen();
+
+ladePlan();
+
+zeigeMeldung("✅ Dienstwechsel gespeichert");
 }
 /* ==========================
    MATRIX
