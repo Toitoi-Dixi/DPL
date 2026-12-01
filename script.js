@@ -3728,3 +3728,14 @@ function starteRealtime() {
         .subscribe();
 
 }
+function dienstteilungOeffnen() {
+
+    document.getElementById("dienstteilungOverlay")
+        .style.display = "flex";
+}
+
+function dienstteilungSchliessen() {
+
+    document.getElementById("dienstteilungOverlay")
+        .style.display = "none";
+}
