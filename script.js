@@ -1174,6 +1174,38 @@ const error = ergebnis.error;
         }
     );
 }
+async function pruefePlanStand() {
+
+    if (!urspruenglicherPlanStand) {
+        return false;
+    }
+
+    const { data, error } = await supabaseClient
+        .from("Planung")
+        .select("id, updated_at")
+        .eq("fahrer", aktuellerFahrer)
+        .eq("datum", aktuellesDatum);
+
+    if (error) {
+        console.error(error);
+        return false;
+    }
+
+    const eintrag = data?.find(
+        e => e.id === urspruenglicherPlanStand.id
+    );
+
+    if (urspruenglicherPlanStand.id === null) {
+        return data.length === 0;
+    }
+
+    if (!eintrag) {
+        return false;
+    }
+
+    return eintrag.updated_at ===
+        urspruenglicherPlanStand.updated_at;
+}
 async function speicherePlanEintrag(
     key,
     art,
@@ -1196,6 +1228,14 @@ async function speicherePlanEintrag(
 
         return;
     }
+    const planStandAktuell = await pruefePlanStand();
+
+if (!planStandAktuell) {
+    zeigeMeldung(
+        "⚠️ Die Planung wurde zwischenzeitlich verändert. Bitte neu laden."
+    );
+    return;
+}
     const daten = {
         fahrer: aktuellerFahrer,
         datum: aktuellesDatum,
