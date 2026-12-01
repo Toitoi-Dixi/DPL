@@ -1167,7 +1167,21 @@ async function speicherePlanEintrag(
     fahrzeug,
     alterEintrag
 ) {
+    const { data: hatSperre, error: sperrFehler } =
+        await supabaseClient.rpc("dpl_hat_sperre", {
+            p_fahrer: aktuellerFahrer,
+            p_datum: aktuellesDatum
+        });
 
+    if (sperrFehler || hatSperre !== true) {
+        console.error("Sperrprüfung:", sperrFehler);
+
+        zeigeMeldung(
+            "🔒 Speichern nicht möglich: Bearbeitungssperre fehlt"
+        );
+
+        return;
+    }
     const daten = {
         fahrer: aktuellerFahrer,
         datum: aktuellesDatum,
