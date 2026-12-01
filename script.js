@@ -1090,7 +1090,21 @@ function entferneEintrag() {
         "Entfernen",
 
         async function () {
+const { data: hatSperre, error: sperrFehler } =
+    await supabaseClient.rpc("dpl_hat_sperre", {
+        p_fahrer: aktuellerFahrer,
+        p_datum: aktuellesDatum
+    });
 
+if (sperrFehler || hatSperre !== true) {
+    console.error("Sperrprüfung:", sperrFehler);
+
+    zeigeMeldung(
+        "🔒 Entfernen nicht möglich: Bearbeitungssperre fehlt"
+    );
+
+    return;
+}
             if (istFrei && eintrag.dienst) {
 
                 const { error } =
