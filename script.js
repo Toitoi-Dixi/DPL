@@ -964,9 +964,26 @@ if (!sperreErhalten) {
    starteSperrVerlaengerung(name, datum); 
 await ladeDienste();
     const k = getKey(name, datum);
+const wochentagMatrix = [
+    "Sonntag",
+    "Montag",
+    "Dienstag",
+    "Mittwoch",
+    "Donnerstag",
+    "Freitag",
+    "Samstag"
+][new Date(datum + "T00:00:00").getDay()];
+
+const matrixStand = wochenmatrix.find(
+    w =>
+        w.fahrer === name &&
+        w.wochentag === wochentagMatrix
+);
+
 urspruenglicherPlanStand = {
     id: plan[k]?.id || null,
-    updated_at: plan[k]?.updated_at || null
+    updated_at: plan[k]?.updated_at || null,
+    matrix_updated_at: matrixStand?.updated_at || null
 };
     const stamm =
         findeStammdaten(name);
