@@ -1364,19 +1364,17 @@ async function speichernZelle() {
 
     const alterEintrag = plan[key];
 
-    const alterWert =
-        (alterEintrag?.art || "Leer") +
-        " | " +
-        (alterEintrag?.dienst || "") +
-        " | Fahrzeug: " +
-        (alterEintrag?.fahrzeug || "");
+   const alterWert =
+    alterEintrag?.art === "Dienst"
+        ? "Dienst: " + (alterEintrag.dienst || "") +
+          " | Fahrzeug: " + (alterEintrag.fahrzeug || "")
+        : (alterEintrag?.art || "Leer");
 
-    const neuerWert =
-        art +
-        " | " +
-        dienst +
-        " | Fahrzeug: " +
-        fahrzeug;
+const neuerWert =
+    art === "Dienst"
+        ? "Dienst: " + dienst +
+          " | Fahrzeug: " + fahrzeug
+        : art;
 
     if (alterWert === neuerWert) {
         zeigeMeldung("Keine Änderung vorhanden");
