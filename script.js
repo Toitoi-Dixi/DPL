@@ -2242,33 +2242,33 @@ const abwesenheit =
         datum
     );
 
-if (
-    planEintrag?.art === "Leer"
-) {
+if (abwesenheit) {
+
+    daten = {
+        art: abwesenheit.art,
+        dienst: daten.dienst || "",
+        fahrzeug: daten.fahrzeug || ""
+    };
+
+}
+else if (planEintrag?.art === "Leer") {
+
     daten = {
         art: "",
         dienst: "",
         fahrzeug: ""
     };
+
 }
-else if (
-    planEintrag?.art === "Frei"
-) {
+else if (planEintrag?.art === "Frei") {
+
     daten = {
         art: "Frei",
         dienst: "",
         fahrzeug: ""
     };
+
 }
-else if (
-    abwesenheit
-) {
-    daten = {
-        art: abwesenheit.art,
-        dienst: daten.dienst,
-        fahrzeug: daten.fahrzeug
-    };
-}  
             let text1 = "";
             let text2 = "";
             let klasse = "";
