@@ -3751,3 +3751,15 @@ function dienstteilungSchliessen() {
     document.getElementById("dienstteilungOverlay")
         .style.display = "none";
 }
+function teilungInfoUmschalten() {
+
+    const bereich =
+        document.getElementById("teilungInfoBereich");
+
+    if (!bereich) return;
+
+    bereich.style.display =
+        bereich.style.display === "none"
+            ? "block"
+            : "none";
+}
