@@ -389,3 +389,50 @@ th {
 #konfliktOverlay {
     z-index: 9999;
 }
+/* DIENSTTEILUNG */
+
+#dienstteilungOverlay {
+    z-index: 10000;
+}
+
+.dienstteilungFenster {
+    width: 90vw;
+    max-width: 1200px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.dienstteilungSpalten {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.dienstteilungBereich {
+    background: #f5f7fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.dienstteilungBereich label {
+    display: block;
+    margin-top: 12px;
+}
+
+.dienstteilungBereich select,
+.dienstteilungBereich input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 700px) {
+    .dienstteilungSpalten {
+        grid-template-columns: 1fr;
+    }
+}
