@@ -1260,7 +1260,43 @@ if (!planStandAktuell) {
         dienst: dienst || alterEintrag?.dienst || "",
         fahrzeug: fahrzeug || alterEintrag?.fahrzeug || ""
     };
+if (
+    art === "Dienst" &&
+    dienst &&
+    alterEintrag?.art === "Dienst" &&
+    alterEintrag.dienst !== dienst
+) {
 
+    const { error } = await supabaseClient.rpc(
+        "dpl_aenderung_speichern",
+        {
+            p_fahrer: aktuellerFahrer,
+            p_datum: aktuellesDatum,
+            p_neuer_dienst: dienst,
+            p_fahrzeug: fahrzeug,
+            p_plan_id: urspruenglicherPlanStand?.id || null,
+            p_plan_updated_at:
+                urspruenglicherPlanStand?.updated_at || null,
+            p_matrix_updated_at:
+                urspruenglicherPlanStand?.matrix_updated_at || null
+        }
+    );
+
+    if (error) {
+        console.error(error);
+        zeigeMeldung("❌ Dienstwechsel konnte nicht gespeichert werden");
+        return;
+    }
+
+    await ladePlanung();
+    await ladeGespeicherteOffeneDienste();
+
+    await schliessenModal();
+    ladePlan();
+
+    zeigeMeldung("✅ Dienstwechsel gespeichert");
+    return;
+}
     let ergebnis;
 
     if (alterEintrag?.id) {
