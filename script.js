@@ -1988,6 +1988,18 @@ ladePlan();
 
 zeigeMeldung("✅ Dienstwechsel gespeichert");
 }
+function dragDropTeilen() {
+
+    if (!dragDropDaten) {
+        zeigeMeldung("Kein Dienst ausgewählt");
+        return;
+    }
+
+    document.getElementById("teilungDatum").value =
+        dragDropDaten.datum;
+
+    dienstteilungOeffnen();
+}
 /* ==========================
    MATRIX
 ========================== */
