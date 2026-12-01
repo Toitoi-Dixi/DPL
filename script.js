@@ -934,12 +934,7 @@ async function zelleBearbeiten(name, datum) {
         zeigeMeldung("❌ Bearbeitungssperre konnte nicht geprüft werden");
         return;
     }
-console.log("Sperrprüfung:", {
-    fahrer: name,
-    datum: datum,
-    erhalten: sperreErhalten,
-    fehler: sperrFehler
-});
+
 if (!sperreErhalten) {
 
     const { data: sperrInfo, error: infoFehler } =
