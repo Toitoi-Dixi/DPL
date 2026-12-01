@@ -1842,16 +1842,81 @@ document.getElementById("dragDropFahrzeugBereich")
 
     return;
 }
-    console.log("Drag & Drop erkannt:", {
-        fahrer: fahrer,
-        datum: datum,
-        dienst: daten.dienst
+    if (
+    planEintrag?.art === "Frei" ||
+    (
+        planEintrag?.art &&
+        istAbwesenheit(planEintrag.art)
+    ) ||
+    findeFehlzeit(fahrer, datum)
+) {
+    zeigeMeldung(
+        "⚠️ Fahrer ist frei oder abwesend. Bitte die Zelle manuell bearbeiten."
+    );
+    return;
+}
+    const { data: sperreLeer, error: fehlerLeer } =
+    await supabaseClient.rpc("dpl_zelle_sperren", {
+        p_fahrer: fahrer,
+        p_datum: datum
     });
 
+if (fehlerLeer || sperreLeer !== true) {
+    console.error("Sperrprüfung:", fehlerLeer);
+
     zeigeMeldung(
-        "Dienst erkannt: " + daten.dienst
+        "🔒 Diese Zelle wird bereits bearbeitet"
     );
+
+    return;
 }
+    const leerZellenDaten = {
+    fahrer: fahrer,
+    datum: datum,
+    dienst: daten.dienst,
+    plan_id: planEintrag?.id || null,
+    plan_updated_at: planEintrag?.updated_at || null,
+    matrix_updated_at: matrixEintrag?.updated_at || null
+};
+  try {
+    const { error } = await supabaseClient.rpc(
+        "dpl_aenderung_speichern",
+        {
+            p_fahrer: leerZellenDaten.fahrer,
+            p_datum: leerZellenDaten.datum,
+            p_neuer_dienst: leerZellenDaten.dienst,
+            p_fahrzeug: "",
+            p_plan_id: leerZellenDaten.plan_id,
+            p_plan_updated_at: leerZellenDaten.plan_updated_at,
+            p_matrix_updated_at: leerZellenDaten.matrix_updated_at
+        }
+    );
+
+    if (error) {
+        console.error(error);
+        zeigeMeldung("❌ Dienst konnte nicht zugewiesen werden");
+        return;
+    }
+
+    await ladePlanung();
+    await ladeGespeicherteOffeneDienste();
+
+    ladePlan();
+
+    zeigeMeldung("✅ Dienst zugewiesen");
+
+} finally {
+
+    await supabaseClient.rpc(
+        "dpl_zelle_freigeben",
+        {
+            p_fahrer: fahrer,
+            p_datum: datum
+        }
+    );
+}  
+}
+
 async function dragDropAbbrechen() {
 if (sperrIntervall !== null) {
     clearInterval(sperrIntervall);
