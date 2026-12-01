@@ -892,6 +892,34 @@ document.getElementById(
 /* ==========================
    MODAL
 ========================== */
+let sperrIntervall = null;
+function starteSperrVerlaengerung(fahrer, datum) {
+
+    if (sperrIntervall !== null) {
+        clearInterval(sperrIntervall);
+    }
+
+    sperrIntervall = setInterval(async function () {
+
+        const { data, error } = await supabaseClient.rpc(
+            "dpl_zelle_sperren",
+            {
+                p_fahrer: fahrer,
+                p_datum: datum
+            }
+        );
+
+        if (error || data !== true) {
+            clearInterval(sperrIntervall);
+            sperrIntervall = null;
+
+            zeigeMeldung(
+                "⚠️ Bearbeitungssperre konnte nicht verlängert werden"
+            );
+        }
+
+    }, 120000);
+}
 
 async function zelleBearbeiten(name, datum) {
     const { data: sperreErhalten, error: sperrFehler } =
@@ -937,6 +965,7 @@ if (!sperreErhalten) {
 }
     aktuellerFahrer = name;
     aktuellesDatum = datum;
+   starteSperrVerlaengerung(name, datum); 
 await ladeDienste();
     const k = getKey(name, datum);
 
@@ -988,7 +1017,10 @@ artGeaendert();
 }
 
 async function schliessenModal() {
-
+    if (sperrIntervall !== null) {
+        clearInterval(sperrIntervall);
+        sperrIntervall = null;
+    }
     document.getElementById(
         "modalOverlay"
     ).style.display = "none";
