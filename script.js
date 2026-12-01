@@ -894,7 +894,22 @@ document.getElementById(
 ========================== */
 
 async function zelleBearbeiten(name, datum) {
+    const { data: sperreErhalten, error: sperrFehler } =
+        await supabaseClient.rpc("dpl_zelle_sperren", {
+            p_fahrer: name,
+            p_datum: datum
+        });
 
+    if (sperrFehler) {
+        console.error(sperrFehler);
+        zeigeMeldung("❌ Bearbeitungssperre konnte nicht geprüft werden");
+        return;
+    }
+
+    if (!sperreErhalten) {
+        zeigeMeldung("🔒 Diese Zelle wird bereits bearbeitet");
+        return;
+    }
     aktuellerFahrer = name;
     aktuellesDatum = datum;
 await ladeDienste();
@@ -947,12 +962,31 @@ artGeaendert();
     ).style.display = "flex";
 }
 
-function schliessenModal() {
+async function schliessenModal() {
 
     document.getElementById(
         "modalOverlay"
     ).style.display = "none";
+
+    if (aktuellerFahrer && aktuellesDatum) {
+
+        const { error } = await supabaseClient.rpc(
+            "dpl_zelle_freigeben",
+            {
+                p_fahrer: aktuellerFahrer,
+                p_datum: aktuellesDatum
+            }
+        );
+
+        if (error) {
+            console.error(
+                "Fehler beim Freigeben der Zelle:",
+                error
+            );
+        }
+    }
 }
+
 function artGeaendert() {
 
     const art =
