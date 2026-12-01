@@ -1252,7 +1252,8 @@ if (!planStandAktuell) {
         ergebnis = await supabaseClient
             .from("Planung")
             .update(daten)
-            .eq("id", alterEintrag.id);
+            .eq("id", alterEintrag.id)
+        .select("id");
 
     } else {
 
@@ -1262,7 +1263,16 @@ if (!planStandAktuell) {
             .insert([daten]);
 
     }
-
+if (
+    !ergebnis.error &&
+    alterEintrag?.id &&
+    (!ergebnis.data || ergebnis.data.length === 0)
+) {
+    zeigeMeldung(
+        "❌ Kein Planungseintrag aktualisiert"
+    );
+    return;
+}
     if (ergebnis.error) {
 
         console.log(ergebnis.error);
