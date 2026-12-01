@@ -893,6 +893,7 @@ document.getElementById(
    MODAL
 ========================== */
 let sperrIntervall = null;
+let urspruenglicherPlanStand = null;
 function starteSperrVerlaengerung(fahrer, datum) {
 
     if (sperrIntervall !== null) {
@@ -968,7 +969,10 @@ if (!sperreErhalten) {
    starteSperrVerlaengerung(name, datum); 
 await ladeDienste();
     const k = getKey(name, datum);
-
+urspruenglicherPlanStand = {
+    id: plan[k]?.id || null,
+    updated_at: plan[k]?.updated_at || null
+};
     const stamm =
         findeStammdaten(name);
 
@@ -1042,6 +1046,7 @@ async function schliessenModal() {
             );
         }
     }
+    urspruenglicherPlanStand = null;
 }
 
 function artGeaendert() {
