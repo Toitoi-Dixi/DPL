@@ -2209,12 +2209,13 @@ async function ladePlanung() {
             eintrag.datum
         );
 
-        plan[key] = {
-            id: eintrag.id,
-            art: eintrag.art,
-            dienst: eintrag.dienst || "",
-            fahrzeug: eintrag.fahrzeug || ""
-        };
+plan[key] = {
+    id: eintrag.id,
+    art: eintrag.art,
+    dienst: eintrag.dienst || "",
+    fahrzeug: eintrag.fahrzeug || "",
+    updated_at: eintrag.updated_at
+};
 
     });
 
