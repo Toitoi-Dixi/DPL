@@ -2319,15 +2319,12 @@ async function ladeWochenmatrix() {
             .from("Wochenmatrix")
             .select("*");
 
-    wochenmatrix = data;
- 
-
     if (error) {
-
-        console.log(error);
+        console.error(error);
         return;
     }
 
+    wochenmatrix = data || [];
 }
 
 async function ladeFahrer() {
