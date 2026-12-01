@@ -56,7 +56,7 @@ document.getElementById("btnAdmin").style.display =
         ? "block"
         : "none";
 await initialisiereDienstplan();
-console.log("Anmeldung erfolgreich");
+
 }
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -905,7 +905,12 @@ async function zelleBearbeiten(name, datum) {
         zeigeMeldung("❌ Bearbeitungssperre konnte nicht geprüft werden");
         return;
     }
-
+console.log("Sperrprüfung:", {
+    fahrer: name,
+    datum: datum,
+    erhalten: sperreErhalten,
+    fehler: sperrFehler
+});
     if (!sperreErhalten) {
         zeigeMeldung("🔒 Diese Zelle wird bereits bearbeitet");
         return;
