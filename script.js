@@ -911,10 +911,30 @@ console.log("Sperrprüfung:", {
     erhalten: sperreErhalten,
     fehler: sperrFehler
 });
-    if (!sperreErhalten) {
-        zeigeMeldung("🔒 Diese Zelle wird bereits bearbeitet");
-        return;
+if (!sperreErhalten) {
+
+    const { data: sperrInfo, error: infoFehler } =
+        await supabaseClient.rpc("dpl_sperre_info", {
+            p_fahrer: name,
+            p_datum: datum
+        });
+
+    if (infoFehler) {
+        console.error(infoFehler);
     }
+
+    const benutzer =
+        sperrInfo?.[0]?.benutzer_name ||
+        "einem anderen Disponenten";
+
+    zeigeMeldung(
+        "🔒 Diese Zelle wird bereits von " +
+        benutzer +
+        " bearbeitet."
+    );
+
+    return;
+}
     aktuellerFahrer = name;
     aktuellesDatum = datum;
 await ladeDienste();
