@@ -2263,8 +2263,7 @@ else if (
     };
 }
 else if (
-    abwesenheit &&
-    daten.art === "Dienst"
+    abwesenheit
 ) {
     daten = {
         art: abwesenheit.art,
