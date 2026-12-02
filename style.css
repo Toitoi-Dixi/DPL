@@ -523,3 +523,12 @@ button[onclick^="teilungTeilInfoUmschalten"] {
     font-size: 12px;
     margin-top: 8px;
 }
+/* Meldungen immer im Vordergrund */
+
+#meldung {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20000;
+}
