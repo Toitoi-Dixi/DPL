@@ -1812,7 +1812,15 @@ const matrixEintrag = wochenmatrix.find(
         w.fahrer === fahrer &&
         w.wochentag === wochentag
 );
+const aktuelleFehlzeit =
+    findeFehlzeit(fahrer, datum);
 
+const istFrei =
+    planEintrag?.art === "Frei";
+
+const istAbwesend =
+    aktuelleFehlzeit !== null &&
+    aktuelleFehlzeit !== undefined;
 let bestehenderDienst = "";
 
 if (planEintrag) {
@@ -1875,20 +1883,22 @@ document.getElementById("dragDropFahrzeugBereich")
 
     return;
 }
-    if (
-    planEintrag?.art === "Frei" ||
-    (
-        planEintrag?.art &&
-        istAbwesenheit(planEintrag.art)
-    ) ||
-    findeFehlzeit(fahrer, datum)
-) {
-    zeigeMeldung(
-        "⚠️ Fahrer ist frei oder abwesend. Bitte die Zelle manuell bearbeiten."
+if (istFrei || istAbwesend) {
+    zeigeKonflikt(
+        "Bestehende Einteilung",
+        "Der Fahrer hat bereits " +
+        (istAbwesend ? aktuelleFehlzeit.art : "Frei") +
+        ". Möchtest du die Zuweisung prüfen?",
+        "Weiter",
+        function () {
+            zeigeMeldung(
+                "Zuweisung bei Frei oder Abwesenheit wird vorbereitet"
+            );
+        }
     );
     return;
-}
-    const { data: sperreLeer, error: fehlerLeer } =
+}    
+ const { data: sperreLeer, error: fehlerLeer } =
     await supabaseClient.rpc("dpl_zelle_sperren", {
         p_fahrer: fahrer,
         p_datum: datum
