@@ -3742,6 +3742,32 @@ function starteRealtime() {
 }
 function dienstteilungOeffnen() {
 
+    const fahrer1 =
+        document.getElementById("teilungFahrer1");
+
+    const fahrer2 =
+        document.getElementById("teilungFahrer2");
+
+    fahrer1.innerHTML = "";
+    fahrer2.innerHTML = "";
+
+    [fahrer1, fahrer2].forEach(select => {
+
+        const leer = document.createElement("option");
+        leer.value = "";
+        leer.textContent = "Fahrer auswählen";
+        select.appendChild(leer);
+
+        fahrerStammdaten.forEach(fahrer => {
+
+            const option = document.createElement("option");
+            option.value = fahrer.name;
+            option.textContent = fahrer.name;
+
+            select.appendChild(option);
+        });
+    });
+
     document.getElementById("dienstteilungOverlay")
         .style.display = "flex";
 }
