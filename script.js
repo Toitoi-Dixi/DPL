@@ -1434,6 +1434,24 @@ const neuerWert =
    OFFENE DIENSTE
 ========================== */
 let gespeicherteOffeneDienste = [];
+let aktiveDienstteilungen = [];
+async function ladeAktiveDienstteilungen() {
+
+    const { data, error } = await supabaseClient
+        .from("Dienstteilungen")
+        .select("*")
+        .eq("status", "Aktiv");
+
+    if (error) {
+        console.error(
+            "Fehler beim Laden der Dienstteilungen:",
+            error
+        );
+        return;
+    }
+
+    aktiveDienstteilungen = data || [];
+}
 async function ladeGespeicherteOffeneDienste() {
 
     const { data, error } =
@@ -1898,7 +1916,7 @@ if (fehlerLeer || sperreLeer !== true) {
 
     await ladePlanung();
     await ladeGespeicherteOffeneDienste();
-
+    await ladeAktiveDienstteilungen();
     ladePlan();
 
     zeigeMeldung("✅ Dienst zugewiesen");
@@ -2512,6 +2530,7 @@ await ladeFehlzeiten();
 await ladeFahrer();
     fuelleStandorte();
 await ladeAlleFahrer();
+    
  ladePlan ();
     starteRealtime();
 };
@@ -3733,6 +3752,7 @@ function starteRealtime() {
                 await ladeFehlzeiten();
                 await ladeFahrzeuge();
                 await ladeGespeicherteOffeneDienste();
+                await ladeAktiveDienstteilungen();
                 ladePlan();
 
             }
