@@ -392,17 +392,18 @@ th {
 /* DIENSTTEILUNG */
 
 #dienstteilungOverlay {
+    display: none;
     z-index: 10000;
 }
 
 .dienstteilungFenster {
-    width: 90vw;
-    max-width: 1200px;
-    max-height: 90vh;
+    width: 600px;
+    max-width: 95vw;
+    max-height: auto;
     overflow-y: auto;
     background: white;
     border-radius: 12px;
-    padding: 30px;
+    padding: 25px;
     box-sizing: border-box;
 }
 
