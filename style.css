@@ -484,3 +484,31 @@ th {
 #dienstteilungOverlay .dienstteilungSpalten {
     gap: 15px;
 }
+/* Dienstteilung: feste untere Buttonleiste */
+
+#dienstteilungOverlay .dienstteilungFenster {
+    display: flex;
+    flex-direction: column;
+}
+
+#dienstteilungOverlay .dienstteilungButtons {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    margin-top: auto;
+    background: white;
+    z-index: 2;
+}
+
+#dienstteilungOverlay .dienstteilungButtons button:first-child {
+    margin-right: auto;
+}
+
+#dienstteilungOverlay .dienstteilungButtons button {
+    width: auto;
+    min-width: 110px;
+    margin-bottom: 0;
+}
