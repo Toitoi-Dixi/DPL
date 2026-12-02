@@ -3767,7 +3767,35 @@ function dienstteilungOeffnen() {
             select.appendChild(option);
         });
     });
+const fahrzeug1 =
+    document.getElementById("teilungFahrzeug1");
 
+const fahrzeug2 =
+    document.getElementById("teilungFahrzeug2");
+
+[fahrzeug1, fahrzeug2].forEach(select => {
+
+    select.innerHTML = "";
+
+    const leer = document.createElement("option");
+    leer.value = "";
+    leer.textContent = "Fahrzeug auswählen";
+    select.appendChild(leer);
+
+    fahrzeugStammdaten.forEach(fahrzeug => {
+
+        const option = document.createElement("option");
+
+        option.value = fahrzeug.interne_ID;
+
+        option.textContent =
+            fahrzeug.kennzeichen +
+            " - " +
+            fahrzeug.interne_ID;
+
+        select.appendChild(option);
+    });
+});
     document.getElementById("dienstteilungOverlay")
         .style.display = "flex";
 }
