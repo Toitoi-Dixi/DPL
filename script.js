@@ -3796,6 +3796,29 @@ const fahrzeug2 =
         select.appendChild(option);
     });
 });
+    const dienstSelect =
+    document.getElementById("teilungDienst");
+
+dienstSelect.innerHTML = "";
+
+const leerDienst = document.createElement("option");
+leerDienst.value = "";
+leerDienst.textContent = "Dienst auswählen";
+dienstSelect.appendChild(leerDienst);
+
+dienste.forEach(dienst => {
+
+    const option = document.createElement("option");
+
+    option.value = dienst.bezeichnung;
+    option.textContent = dienst.bezeichnung;
+
+    dienstSelect.appendChild(option);
+});
+
+if (dragDropDaten?.dienst) {
+    dienstSelect.value = dragDropDaten.dienst;
+}
     document.getElementById("dienstteilungOverlay")
         .style.display = "flex";
 }
