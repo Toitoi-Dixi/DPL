@@ -119,29 +119,46 @@ function findeFehlzeit(fahrerName, datum) {
             fehlzeit.bis >= datum
     ) || null;
 }
-function findeDienstKonflikt(
-    dienst,
-    datum,
-    aktuellerFahrer
-) {
+function findeDienstKonflikt(dienst, datum, aktuellerFahrer) {
 
-    for (const key in plan) {
+    const wochentag = [
+        "Sonntag", "Montag", "Dienstag",
+        "Mittwoch", "Donnerstag",
+        "Freitag", "Samstag"
+    ][new Date(datum + "T00:00:00").getDay()];
 
-        const eintrag = plan[key];
+    for (const fahrer of fahrerStammdaten) {
 
-        const trenner = key.lastIndexOf("_");
+        if (fahrer.name === aktuellerFahrer) {
+            continue;
+        }
 
-        const fahrer = key.slice(0, trenner);
+        if (findeFehlzeit(fahrer.name, datum)) {
+            continue;
+        }
 
-        const planDatum = key.slice(trenner + 1);
+        const eintrag = plan[getKey(fahrer.name, datum)];
 
-        if (
-            fahrer !== aktuellerFahrer &&
-            planDatum === datum &&
-            eintrag.art === "Dienst" &&
-            eintrag.dienst === dienst
-        ) {
-            return fahrer;
+        if (eintrag) {
+
+            if (
+                eintrag.art === "Dienst" &&
+                eintrag.dienst === dienst
+            ) {
+                return fahrer.name;
+            }
+
+        } else {
+
+            const matrix = wochenmatrix.find(
+                w =>
+                    w.fahrer === fahrer.name &&
+                    w.wochentag === wochentag
+            );
+
+            if (matrix?.dienst === dienst) {
+                return fahrer.name;
+            }
         }
     }
 
