@@ -3817,7 +3817,24 @@ dienste.forEach(dienst => {
 });
 
 if (dragDropDaten?.dienst) {
+
+    const dienstVorhanden = Array.from(
+        dienstSelect.options
+    ).some(option =>
+        option.value === dragDropDaten.dienst
+    );
+
+    if (!dienstVorhanden) {
+        const option = document.createElement("option");
+        option.value = dragDropDaten.dienst;
+        option.textContent = dragDropDaten.dienst;
+        dienstSelect.appendChild(option);
+    }
+
     dienstSelect.value = dragDropDaten.dienst;
+}
+    if (dragDropDaten?.fahrer) {
+    fahrer1.value = dragDropDaten.fahrer;
 }
     document.getElementById("dienstteilungOverlay")
         .style.display = "flex";
