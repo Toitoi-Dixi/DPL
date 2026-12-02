@@ -581,57 +581,61 @@ Schließen
 
         </div>
 
-        <div class="dienstteilungSpalten">
+  <div class="dienstteilungSpalten">
 
-            <div class="dienstteilungBereich">
+    <!-- TEIL 1 -->
+    <div class="dienstteilungBereich">
 
-                <h3>Teil 1</h3>
+        <h3>Teil 1</h3>
 
-                <label for="teilungFahrer1">Fahrer</label>
-                <select id="teilungFahrer1"></select>
-             
-                <label for="teilungFahrzeug1">Fahrzeug</label>
-                <select id="teilungFahrzeug1"></select>
-                    <button type="button"
-    onclick="teilungTeilInfoUmschalten(1)">
-    📝 Hinweis Teil 1
-</button>
+        <label for="teilungFahrer1">Fahrer</label>
+        <select id="teilungFahrer1"></select>
 
-<div id="teilungInfoBereich1" style="display:none;">
-    <textarea
-        id="teilungInfo1"
-        rows="3"
-        placeholder="Hinweise nur für Teil 1"
-        style="width:100%; box-sizing:border-box;"></textarea>
-</div>
-                  <button type="button"
-    onclick="teilungTeilInfoUmschalten(2)">
-    📝 Hinweis Teil 2
-</button>
+        <label for="teilungFahrzeug1">Fahrzeug</label>
+        <select id="teilungFahrzeug1"></select>
 
-<div id="teilungInfoBereich2" style="display:none;">
-    <textarea
-        id="teilungInfo2"
-        rows="3"
-        placeholder="Hinweise nur für Teil 2"
-        style="width:100%; box-sizing:border-box;"></textarea>
-</div
-                
-            </div>
+        <button type="button"
+            onclick="teilungTeilInfoUmschalten(1)">
+            📝 Hinweis Teil 1
+        </button>
 
-            <div class="dienstteilungBereich">
-
-                <h3>Teil 2</h3>
-
-                <label for="teilungFahrer2">Fahrer</label>
-                <select id="teilungFahrer2"></select>
-
-                <label for="teilungFahrzeug2">Fahrzeug</label>
-                <select id="teilungFahrzeug2"></select>
-
-            </div>
-
+        <div id="teilungInfoBereich1" style="display:none;">
+            <textarea
+                id="teilungInfo1"
+                rows="3"
+                placeholder="Hinweise nur für Teil 1"
+                style="width:100%; box-sizing:border-box;"></textarea>
         </div>
+
+    </div>
+
+    <!-- TEIL 2 -->
+    <div class="dienstteilungBereich">
+
+        <h3>Teil 2</h3>
+
+        <label for="teilungFahrer2">Fahrer</label>
+        <select id="teilungFahrer2"></select>
+
+        <label for="teilungFahrzeug2">Fahrzeug</label>
+        <select id="teilungFahrzeug2"></select>
+
+        <button type="button"
+            onclick="teilungTeilInfoUmschalten(2)">
+            📝 Hinweis Teil 2
+        </button>
+
+        <div id="teilungInfoBereich2" style="display:none;">
+            <textarea
+                id="teilungInfo2"
+                rows="3"
+                placeholder="Hinweise nur für Teil 2"
+                style="width:100%; box-sizing:border-box;"></textarea>
+        </div>
+
+    </div>
+
+</div>
 
 <div id="teilungInfoBereich"
      class="dienstteilungBereich"
