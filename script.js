@@ -1926,46 +1926,8 @@ document.getElementById("dragDropFahrzeugBereich")
 
     return;
 }
-  dragDropDaten = {
-        fahrer: fahrer,
-        datum: datum,
-        dienst: daten.dienst,
-        fehlzeit_id: aktuelleFehlzeit?.id || null,
-        plan_id: planEintrag?.id || null,
-        plan_updated_at: planEintrag?.updated_at || null,
-        matrix_updated_at: matrixEintrag?.updated_at || null
-    };
 
-    starteSperrVerlaengerung(fahrer, datum);   
-    zeigeKonflikt(
-        "Bestehende Einteilung",
-        "Der Fahrer hat bereits " +
-        (istAbwesend ? aktuelleFehlzeit.art : "Frei") +
-        ". Möchtest du die Zuweisung prüfen?",
-        "Weiter",
-async function () {
-
-    if (!dragDropDaten) {
-        zeigeMeldung("❌ Keine Dienstdaten vorhanden");
-        return;
-    }
-
-    try {
-
-        zeigeMeldung(
-            "✅ Zuweisung bestätigt – Speicherung wird vorbereitet"
-        );
-
-    } finally {
-
-        await dragDropAbbrechen();
-
-    }
-}
-    );
-    return;
-}    
- const { data: sperreLeer, error: fehlerLeer } =
+const { data: sperreLeer, error: fehlerLeer } =
     await supabaseClient.rpc("dpl_zelle_sperren", {
         p_fahrer: fahrer,
         p_datum: datum
