@@ -1838,7 +1838,7 @@ if (planEintrag) {
 
 }
 console.log("Bestehender Dienst:", bestehenderDienst);
-     if (istFrei || istAbwesend) {
+  if (istAbwesend && !istFrei) {
 
     const { data: sperreErhalten, error: sperrFehler } =
         await supabaseClient.rpc("dpl_zelle_sperren", {
@@ -1879,7 +1879,7 @@ console.log("Bestehender Dienst:", bestehenderDienst);
 
     return;
 }  
- if (bestehenderDienst) {
+ if (bestehenderDienst && !istFrei) {
 const { data: sperreErhalten, error: sperrFehler } =
     await supabaseClient.rpc("dpl_zelle_sperren", {
         p_fahrer: fahrer,
@@ -1942,6 +1942,13 @@ if (fehlerLeer || sperreLeer !== true) {
 
     return;
 }
+    dragDropDaten = {
+    fahrer: fahrer,
+    datum: datum,
+    dienst: daten.dienst
+};
+
+starteSperrVerlaengerung(fahrer, datum);
     const leerZellenDaten = {
     fahrer: fahrer,
     datum: datum,
@@ -1950,43 +1957,62 @@ if (fehlerLeer || sperreLeer !== true) {
     plan_updated_at: planEintrag?.updated_at || null,
     matrix_updated_at: matrixEintrag?.updated_at || null
 };
-  try {
-    const { error } = await supabaseClient.rpc(
-        "dpl_aenderung_speichern",
-        {
-            p_fahrer: leerZellenDaten.fahrer,
-            p_datum: leerZellenDaten.datum,
-            p_neuer_dienst: leerZellenDaten.dienst,
-            p_fahrzeug: "",
-            p_plan_id: leerZellenDaten.plan_id,
-            p_plan_updated_at: leerZellenDaten.plan_updated_at,
-            p_matrix_updated_at: leerZellenDaten.matrix_updated_at
-        }
-    );
+bestaetigeDplAenderung(
+    fahrer,
+    datum,
+    istFrei ? "Frei" : "Leer",
+    "Dienst: " + daten.dienst + " | Fahrzeug: -",
+    async function () {
 
-    if (error) {
-        console.error(error);
-        zeigeMeldung("❌ Dienst konnte nicht zugewiesen werden");
-        return;
+        try {
+            const { error } = await supabaseClient.rpc(
+                "dpl_aenderung_speichern",
+                {
+                    p_fahrer: leerZellenDaten.fahrer,
+                    p_datum: leerZellenDaten.datum,
+                    p_neuer_dienst: leerZellenDaten.dienst,
+                    p_fahrzeug: "",
+                    p_plan_id: leerZellenDaten.plan_id,
+                    p_plan_updated_at: leerZellenDaten.plan_updated_at,
+                    p_matrix_updated_at: leerZellenDaten.matrix_updated_at
+                }
+            );
+
+            if (error) {
+                console.error(error);
+                zeigeMeldung("❌ Dienst konnte nicht zugewiesen werden");
+                return;
+            }
+
+            await ladePlanung();
+            await ladeGespeicherteOffeneDienste();
+            await ladeAktiveDienstteilungen();
+            ladePlan();
+
+            zeigeMeldung("✅ Dienst zugewiesen");
+
+        } catch (error) {
+            console.error(error);
+            zeigeMeldung("❌ Fehler bei der Dienstzuweisung");
+
+        } finally {
+            if (sperrIntervall !== null) {
+                clearInterval(sperrIntervall);
+                sperrIntervall = null;
+            }
+
+            await supabaseClient.rpc(
+                "dpl_zelle_freigeben",
+                {
+                    p_fahrer: fahrer,
+                    p_datum: datum
+                }
+            );
+
+            dragDropDaten = null;
+        }
     }
-
-    await ladePlanung();
-    await ladeGespeicherteOffeneDienste();
-    await ladeAktiveDienstteilungen();
-    ladePlan();
-
-    zeigeMeldung("✅ Dienst zugewiesen");
-
-} finally {
-
-    await supabaseClient.rpc(
-        "dpl_zelle_freigeben",
-        {
-            p_fahrer: fahrer,
-            p_datum: datum
-        }
-    );
-}  
+);
 }
 
 async function dragDropAbbrechen() {
