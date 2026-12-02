@@ -437,3 +437,23 @@ th {
         grid-template-columns: 1fr;
     }
 }
+/* Dienstteilung: Button-Anordnung */
+
+#dienstteilungOverlay .modalButtons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 0;
+}
+
+#dienstteilungOverlay .modalButtons button {
+    width: auto;
+    min-width: 130px;
+}
+
+#dienstteilungOverlay button[onclick="teilungInfoUmschalten()"] {
+    display: block;
+    width: fit-content;
+    margin-right: auto;
+    margin-bottom: -42px;
+}
