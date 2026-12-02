@@ -3894,6 +3894,19 @@ function teilungInfoUmschalten() {
             ? "block"
             : "none";
 }
+function teilungTeilInfoUmschalten(teil) {
+
+    const bereich = document.getElementById(
+        "teilungInfoBereich" + teil
+    );
+
+    if (!bereich) return;
+
+    bereich.style.display =
+        bereich.style.display === "none"
+            ? "block"
+            : "none";
+}
 async function dienstteilungSpeichern() {
 
     const datum =
