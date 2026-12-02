@@ -349,7 +349,7 @@ function konfliktFortfahren() {
 
 }
 
-function konfliktAbbrechen() {
+async function konfliktAbbrechen() {
 
     document.getElementById(
         "konfliktOverlay"
@@ -357,6 +357,9 @@ function konfliktAbbrechen() {
 
     konfliktCallback = null;
 
+    if (dragDropDaten) {
+        await dragDropAbbrechen();
+    }
 }
 /* ==========================
    FAHRER
@@ -1834,8 +1837,48 @@ if (planEintrag) {
     bestehenderDienst = matrixEintrag?.dienst || "";
 
 }
-
 console.log("Bestehender Dienst:", bestehenderDienst);
+     if (istFrei || istAbwesend) {
+
+    const { data: sperreErhalten, error: sperrFehler } =
+        await supabaseClient.rpc("dpl_zelle_sperren", {
+            p_fahrer: fahrer,
+            p_datum: datum
+        });
+
+    if (sperrFehler || sperreErhalten !== true) {
+        zeigeMeldung(
+            "🔒 Diese Zelle wird bereits bearbeitet"
+        );
+        return;
+    }
+           dragDropDaten = {
+        fahrer: fahrer,
+        datum: datum,
+        dienst: daten.dienst,
+        fehlzeit_id: aktuelleFehlzeit?.id || null,
+        plan_id: planEintrag?.id || null,
+        plan_updated_at: planEintrag?.updated_at || null,
+        matrix_updated_at: matrixEintrag?.updated_at || null
+    };
+
+    starteSperrVerlaengerung(fahrer, datum);
+
+    zeigeKonflikt(
+        "Bestehende Einteilung",
+        "Der Fahrer hat bereits " +
+        (istAbwesend ? aktuelleFehlzeit.art : "Frei") +
+        ". Möchtest du die Zuweisung prüfen?",
+        "Weiter",
+        function () {
+            zeigeMeldung(
+                "Zuweisung bei Frei oder Abwesenheit wird vorbereitet"
+            );
+        }
+    );
+
+    return;
+}  
  if (bestehenderDienst) {
 const { data: sperreErhalten, error: sperrFehler } =
     await supabaseClient.rpc("dpl_zelle_sperren", {
@@ -1883,18 +1926,42 @@ document.getElementById("dragDropFahrzeugBereich")
 
     return;
 }
-if (istFrei || istAbwesend) {
+  dragDropDaten = {
+        fahrer: fahrer,
+        datum: datum,
+        dienst: daten.dienst,
+        fehlzeit_id: aktuelleFehlzeit?.id || null,
+        plan_id: planEintrag?.id || null,
+        plan_updated_at: planEintrag?.updated_at || null,
+        matrix_updated_at: matrixEintrag?.updated_at || null
+    };
+
+    starteSperrVerlaengerung(fahrer, datum);   
     zeigeKonflikt(
         "Bestehende Einteilung",
         "Der Fahrer hat bereits " +
         (istAbwesend ? aktuelleFehlzeit.art : "Frei") +
         ". Möchtest du die Zuweisung prüfen?",
         "Weiter",
-        function () {
-            zeigeMeldung(
-                "Zuweisung bei Frei oder Abwesenheit wird vorbereitet"
-            );
-        }
+async function () {
+
+    if (!dragDropDaten) {
+        zeigeMeldung("❌ Keine Dienstdaten vorhanden");
+        return;
+    }
+
+    try {
+
+        zeigeMeldung(
+            "✅ Zuweisung bestätigt – Speicherung wird vorbereitet"
+        );
+
+    } finally {
+
+        await dragDropAbbrechen();
+
+    }
+}
     );
     return;
 }    
