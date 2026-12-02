@@ -512,3 +512,14 @@ th {
     min-width: 110px;
     margin-bottom: 0;
 }
+/* Dienstteilung: Hinweise nebeneinander */
+
+#dienstteilungOverlay
+.dienstteilungSpalten
+button[onclick^="teilungTeilInfoUmschalten"] {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 5px;
+    font-size: 12px;
+    margin-top: 8px;
+}
