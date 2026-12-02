@@ -454,6 +454,33 @@ th {
 #dienstteilungOverlay button[onclick="teilungInfoUmschalten()"] {
     display: block;
     width: fit-content;
-    margin-right: auto;
-    margin-bottom: -42px;
+    margin: 0;
+}
+/* Dienstteilung kompakter gestalten */
+
+#dienstteilungOverlay .dienstteilungFenster {
+    padding: 20px;
+}
+
+#dienstteilungOverlay .dienstteilungBereich {
+    padding: 12px 15px;
+    margin-bottom: 10px;
+}
+
+#dienstteilungOverlay .dienstteilungBereich h3 {
+    margin: 5px 0 10px;
+}
+
+#dienstteilungOverlay .dienstteilungBereich label {
+    margin-top: 6px;
+    margin-bottom: 3px;
+}
+
+#dienstteilungOverlay .dienstteilungBereich select,
+#dienstteilungOverlay .dienstteilungBereich input {
+    padding: 7px;
+}
+
+#dienstteilungOverlay .dienstteilungSpalten {
+    gap: 15px;
 }
