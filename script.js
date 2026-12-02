@@ -3894,3 +3894,38 @@ function teilungInfoUmschalten() {
             ? "block"
             : "none";
 }
+async function dienstteilungSpeichern() {
+
+    const datum =
+        document.getElementById("teilungDatum").value;
+
+    const dienst =
+        document.getElementById("teilungDienst").value;
+
+    const fahrer1 =
+        document.getElementById("teilungFahrer1").value;
+
+    const fahrer2 =
+        document.getElementById("teilungFahrer2").value;
+
+    const fahrzeug1 =
+        document.getElementById("teilungFahrzeug1").value;
+
+    const fahrzeug2 =
+        document.getElementById("teilungFahrzeug2").value;
+
+    const info =
+        document.getElementById("teilungInfo").value.trim();
+
+    if (!datum || !dienst || !fahrer1 || !fahrer2) {
+        zeigeMeldung("⚠️ Bitte Dienst und beide Fahrer auswählen");
+        return;
+    }
+
+    if (fahrer1 === fahrer2) {
+        zeigeMeldung("⚠️ Bitte zwei unterschiedliche Fahrer auswählen");
+        return;
+    }
+
+    zeigeMeldung("✅ Dienstteilung zur Speicherung vorbereitet");
+}
