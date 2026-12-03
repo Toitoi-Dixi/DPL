@@ -2582,6 +2582,23 @@ else if (
     }
 
 }
+const teilung = aktiveDienstteilungen.find(t =>
+    t.datum === datum &&
+    (t.fahrer1 === fahrer.name ||
+     t.fahrer2 === fahrer.name)
+);
+
+if (teilung) {
+    const kennzeichnung = "✂️ GETEILT";
+
+    if (text1 && text1 !== teilung.dienst) {
+        text1 += "<br>" + teilung.dienst;
+    } else {
+        text1 = teilung.dienst;
+    }
+
+    text1 += "<br><strong>" + kennzeichnung + "</strong>";
+}
 
             let tagesKlasse = "";
 
