@@ -2589,15 +2589,19 @@ const teilung = aktiveDienstteilungen.find(t =>
 );
 
 if (teilung) {
-    const kennzeichnung = "✂️ GETEILT";
+    const geteilterDienst =
+        "<div style='font-size:11px; font-weight:normal;'>" +
+        "✂️ + Geteilter Dienst" +
+        "</div>" +
+        "<div style='font-size:12px;'>" +
+        teilung.dienst +
+        "</div>";
 
     if (text1 && text1 !== teilung.dienst) {
-        text1 += "<br>" + teilung.dienst;
+        text1 += "<br>" + geteilterDienst;
     } else {
-        text1 = teilung.dienst;
+        text1 = geteilterDienst;
     }
-
-    text1 += "<br><strong>" + kennzeichnung + "</strong>";
 }
 
             let tagesKlasse = "";
