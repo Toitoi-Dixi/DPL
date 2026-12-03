@@ -378,6 +378,17 @@ konfliktCallback = null;
     ).style.display = "none";
 
     konfliktCallback = null;
+    if (kontextEntfernenAktiv) {
+    kontextEntfernenAktiv = false;
+
+    await supabaseClient.rpc(
+        "dpl_zelle_freigeben",
+        {
+            p_fahrer: aktuellerFahrer,
+            p_datum: aktuellesDatum
+        }
+    );
+}
 if (teilungSperren.length > 0) {
     await teilungSperrenFreigeben();
 }
@@ -939,6 +950,7 @@ document.getElementById(
 let sperrIntervall = null;
 let teilungSperren = [];
 let teilungBestaetigungOffen = false;
+let kontextEntfernenAktiv = false;
 let teilungSperrIntervall = null;
 
 let urspruenglicherPlanStand = null;
@@ -1210,10 +1222,23 @@ function zellenKontextmenueOeffnen(event, fahrer, datum) {
 
     menue.style.display = "block";
 }
-function kontextEintragEntfernen() {
+async function kontextEintragEntfernen() {
     document.getElementById("zellenKontextmenue")
         .style.display = "none";
 
+    const { data, error } = await supabaseClient.rpc(
+        "dpl_zelle_sperren",
+        {
+            p_fahrer: aktuellerFahrer,
+            p_datum: aktuellesDatum
+        }
+    );
+
+    if (error || data !== true) {
+        zeigeMeldung("🔒 Diese Zelle wird bereits bearbeitet");
+        return;
+    }
+kontextEntfernenAktiv = true;
     entferneEintrag();
 }
 document.addEventListener("click", function (event) {
@@ -1242,6 +1267,7 @@ function entferneEintrag() {
         "Entfernen",
 
         async function () {
+            try {
 const { data: hatSperre, error: sperrFehler } =
     await supabaseClient.rpc("dpl_hat_sperre", {
         p_fahrer: aktuellerFahrer,
@@ -1323,6 +1349,26 @@ const error = ergebnis.error;
                     : "✅ Eintrag entfernt"
             );
 
+            } finally {
+                if (kontextEntfernenAktiv) {
+                    kontextEntfernenAktiv = false;
+
+                    const { error } = await supabaseClient.rpc(
+                        "dpl_zelle_freigeben",
+                        {
+                            p_fahrer: aktuellerFahrer,
+                            p_datum: aktuellesDatum
+                        }
+                    );
+
+                    if (error) {
+                        console.error(
+                            "Sperre konnte nicht freigegeben werden:",
+                            error
+                        );
+                    }
+                }
+            }
         }
     );
 }
