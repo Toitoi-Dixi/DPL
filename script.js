@@ -356,7 +356,9 @@ async function konfliktAbbrechen() {
     ).style.display = "none";
 
     konfliktCallback = null;
-
+if (teilungSperren.length > 0) {
+    await teilungSperrenFreigeben();
+}
     if (dragDropDaten) {
         await dragDropAbbrechen();
     }
@@ -913,6 +915,9 @@ document.getElementById(
    MODAL
 ========================== */
 let sperrIntervall = null;
+let teilungSperren = [];
+let teilungSperrIntervall = null;
+
 let urspruenglicherPlanStand = null;
 function starteSperrVerlaengerung(fahrer, datum) {
 
@@ -941,7 +946,60 @@ function starteSperrVerlaengerung(fahrer, datum) {
 
     }, 120000);
 }
+function starteTeilungSperrVerlaengerung() {
+    if (teilungSperrIntervall !== null) {
+        clearInterval(teilungSperrIntervall);
+    }
 
+    teilungSperrIntervall = setInterval(async function () {
+        for (const sperre of teilungSperren) {
+            const { data, error } = await supabaseClient.rpc(
+                "dpl_zelle_sperren",
+                {
+                    p_fahrer: sperre.fahrer,
+                    p_datum: sperre.datum
+                }
+            );
+
+            if (error || data !== true) {
+                clearInterval(teilungSperrIntervall);
+                teilungSperrIntervall = null;
+
+                zeigeMeldung(
+                    "⚠️ Sperre der Dienstteilung konnte nicht verlängert werden"
+                );
+                break;
+            }
+        }
+    }, 120000);
+}
+async function teilungSperrenFreigeben() {
+
+    if (teilungSperrIntervall !== null) {
+        clearInterval(teilungSperrIntervall);
+        teilungSperrIntervall = null;
+    }
+
+    const sperren = [...teilungSperren];
+    teilungSperren = [];
+
+    for (const sperre of sperren) {
+        const { error } = await supabaseClient.rpc(
+            "dpl_zelle_freigeben",
+            {
+                p_fahrer: sperre.fahrer,
+                p_datum: sperre.datum
+            }
+        );
+
+        if (error) {
+            console.error(
+                "Dienstteilung: Sperre konnte nicht freigegeben werden",
+                error
+            );
+        }
+    }
+}
 async function zelleBearbeiten(name, datum) {
     const { data: sperreErhalten, error: sperrFehler } =
         await supabaseClient.rpc("dpl_zelle_sperren", {
@@ -1415,7 +1473,7 @@ const neuerWert =
 
     const bestaetigen = function () {
 
-        bestaetigeDplAenderung(
+        dienstteilungSpeichern(
             aktuellerFahrer,
             aktuellesDatum,
             alterWert,
@@ -1957,7 +2015,7 @@ starteSperrVerlaengerung(fahrer, datum);
     plan_updated_at: planEintrag?.updated_at || null,
     matrix_updated_at: matrixEintrag?.updated_at || null
 };
-bestaetigeDplAenderung(
+dienstteilungSpeichern(
     fahrer,
     datum,
     istFrei ? "Frei" : "Leer",
@@ -2088,17 +2146,27 @@ ladePlan();
 
 zeigeMeldung("✅ Dienstwechsel gespeichert");
 }
-function dragDropTeilen() {
-
+async function dragDropTeilen() {
     if (!dragDropDaten) {
         zeigeMeldung("Kein Dienst ausgewählt");
         return;
     }
-
+if (sperrIntervall !== null) {
+    clearInterval(sperrIntervall);
+    sperrIntervall = null;
+}
     document.getElementById("teilungDatum").value =
         dragDropDaten.datum;
+teilungSperren = [{
+    fahrer: dragDropDaten.fahrer,
+    datum: dragDropDaten.datum
+}];
 
+starteTeilungSperrVerlaengerung();
     dienstteilungOeffnen();
+
+    document.getElementById("dragDropOverlay")
+        .style.display = "none";
 }
 /* ==========================
    MATRIX
@@ -3551,7 +3619,7 @@ const bisherigeEinteilung =
         ? betroffeneDienste.join("<br>")
         : "Keine Dienste betroffen";
 
-bestaetigeDplAenderung(
+dienstteilungSpeichern(
     fahrer,
     von + " bis " + bis,
     bisherigeEinteilung,
@@ -3633,7 +3701,7 @@ async function fehlzeitLoeschen(id) {
         return;
     }
 
-    bestaetigeDplAenderung(
+    dienstteilungSpeichern(
         fehlzeit.fahrer,
         fehlzeit.von + " bis " + fehlzeit.bis,
         fehlzeit.art,
@@ -3942,10 +4010,51 @@ if (dragDropDaten?.dienst) {
         .style.display = "flex";
 }
 
-function dienstteilungSchliessen() {
-
+async function dienstteilungSchliessen() {
     document.getElementById("dienstteilungOverlay")
         .style.display = "none";
+
+    await teilungSperrenFreigeben();
+    async function teilungSperrenSetzen(fahrer1, fahrer2, datum) {
+    const zellen = [
+        { fahrer: fahrer1, datum },
+        { fahrer: fahrer2, datum }
+    ].sort((a, b) => a.fahrer.localeCompare(b.fahrer));
+
+    for (const zelle of zellen) {
+        const bereitsGesperrt = teilungSperren.some(
+            s => s.fahrer === zelle.fahrer &&
+                 s.datum === zelle.datum
+        );
+
+        if (bereitsGesperrt) continue;
+
+        const { data, error } = await supabaseClient.rpc(
+            "dpl_zelle_sperren",
+            {
+                p_fahrer: zelle.fahrer,
+                p_datum: zelle.datum
+            }
+        );
+
+        if (error || data !== true) {
+            await teilungSperrenFreigeben();
+            zeigeMeldung(
+                "🔒 Mindestens eine Fahrerzelle ist gesperrt"
+            );
+            return false;
+        }
+
+        teilungSperren.push(zelle);
+    }
+
+    starteTeilungSperrVerlaengerung();
+    return true;
+}
+
+    if (dragDropDaten) {
+        await dragDropAbbrechen();
+    }
 }
 function teilungInfoUmschalten() {
 
@@ -3994,6 +4103,11 @@ async function dienstteilungSpeichern() {
 
     const info =
         document.getElementById("teilungInfo").value.trim();
+    const info1 =
+    document.getElementById("teilungInfo1").value.trim();
+
+const info2 =
+    document.getElementById("teilungInfo2").value.trim();
 
     if (!datum || !dienst || !fahrer1 || !fahrer2) {
         zeigeMeldung("⚠️ Bitte Dienst und beide Fahrer auswählen");
@@ -4004,6 +4118,54 @@ async function dienstteilungSpeichern() {
         zeigeMeldung("⚠️ Bitte zwei unterschiedliche Fahrer auswählen");
         return;
     }
+    const sperrenErfolgreich =
+    await teilungSperrenSetzen(fahrer1, fahrer2, datum);
 
-    zeigeMeldung("✅ Dienstteilung zur Speicherung vorbereitet");
+if (!sperrenErfolgreich) {
+    return;
+}
+bestaetigeDplAenderung(
+
+    fahrer1 + " / " + fahrer2,
+    datum,
+    "Dienst: " + dienst,
+    "Dienstteilung: " + dienst +
+        " | Teil 1: " + fahrer1 +
+        " | Teil 2: " + fahrer2,
+    async function () {
+        try {
+            const { data, error } = await supabaseClient.rpc(
+                "dpl_dienstteilung_speichern",
+                {
+                    p_datum: datum,
+                    p_dienst: dienst,
+                    p_fahrer1: fahrer1,
+                    p_fahrer2: fahrer2,
+                    p_fahrzeug1: fahrzeug1,
+                    p_fahrzeug2: fahrzeug2,
+                    p_info: info,
+                    p_info1: info1,
+                    p_info2: info2
+                }
+            );
+
+            if (error) throw error;
+
+            zeigeMeldung("✅ Dienstteilung gespeichert");
+
+            await ladeAktiveDienstteilungen();
+            ladePlan();
+
+            await dienstteilungSchliessen();
+
+        } catch (error) {
+            console.error(error);
+            zeigeMeldung("❌ Dienstteilung konnte nicht gespeichert werden");
+
+        } finally {
+            await teilungSperrenFreigeben();
+        }
+    }
+);
+    
 }
