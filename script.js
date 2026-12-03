@@ -350,6 +350,19 @@ function konfliktFortfahren() {
 }
 
 async function konfliktAbbrechen() {
+if (teilungBestaetigungOffen) {
+    teilungBestaetigungOffen = false;
+konfliktCallback = null;
+    document.getElementById("konfliktOverlay")
+        .style.display = "none";
+
+    await teilungSperrenFreigeben();
+
+    document.getElementById("dienstteilungOverlay")
+        .style.display = "flex";
+
+    return;
+}
 
     document.getElementById(
         "konfliktOverlay"
@@ -916,6 +929,7 @@ document.getElementById(
 ========================== */
 let sperrIntervall = null;
 let teilungSperren = [];
+let teilungBestaetigungOffen = false;
 let teilungSperrIntervall = null;
 
 let urspruenglicherPlanStand = null;
@@ -4125,15 +4139,22 @@ const info2 =
 if (!sperrenErfolgreich) {
     return;
 }
+    document.getElementById("dienstteilungOverlay")
+    .style.display = "none";
+    teilungBestaetigungOffen = true;
 bestaetigeDplAenderung(
 
     fahrer1 + " / " + fahrer2,
     datum,
-    "Dienst: " + dienst,
-    "Dienstteilung: " + dienst +
-        " | Teil 1: " + fahrer1 +
-        " | Teil 2: " + fahrer2,
+  "Dienst: " + dienst,
+
+"Dienstteilung: " + dienst + "<br><br>" +
+"Teil 1: " + fahrer1 + "<br>" +
+"Fahrzeug: " + (fahrzeug1 || "-") + "<br><br>" +
+"Teil 2: " + fahrer2 + "<br>" +
+"Fahrzeug: " + (fahrzeug2 || "-"),
     async function () {
+        teilungBestaetigungOffen = false;
         try {
             const { data, error } = await supabaseClient.rpc(
                 "dpl_dienstteilung_speichern",
