@@ -1207,7 +1207,17 @@ function zellenKontextmenueOeffnen(event, fahrer, datum) {
 
     aktuellerFahrer = fahrer;
     aktuellesDatum = datum;
+const teilung = aktiveDienstteilungen.find(t =>
+    t.datum === datum &&
+    t.status === "Aktiv" &&
+    (t.fahrer1 === fahrer || t.fahrer2 === fahrer)
+);
 
+const teilungButton =
+    document.getElementById("kontextTeilungAufheben");
+
+teilungButton.style.display =
+    teilung ? "block" : "none";
     const menue = document.getElementById("zellenKontextmenue");
 
     menue.style.left = Math.min(
@@ -1371,6 +1381,36 @@ const error = ergebnis.error;
             }
         }
     );
+}
+async function kontextDienstteilungAufheben() {
+    document.getElementById("zellenKontextmenue")
+        .style.display = "none";
+
+    const teilung = aktiveDienstteilungen.find(t =>
+        t.datum === aktuellesDatum &&
+        t.status === "Aktiv" &&
+        (
+            t.fahrer1 === aktuellerFahrer ||
+            t.fahrer2 === aktuellerFahrer
+        )
+    );
+
+    if (!teilung) {
+        zeigeMeldung("❌ Keine aktive Dienstteilung gefunden");
+        return;
+    }
+
+   const sperrenErfolgreich = await teilungSperrenSetzen(
+    teilung.fahrer1,
+    teilung.fahrer2,
+    teilung.datum
+);
+
+if (!sperrenErfolgreich) {
+    return;
+}
+
+console.log("Dienstteilung zum Aufheben:", teilung); 
 }
 async function pruefePlanStand() {
 
