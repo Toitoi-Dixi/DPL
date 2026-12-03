@@ -2038,7 +2038,7 @@ starteSperrVerlaengerung(fahrer, datum);
     plan_updated_at: planEintrag?.updated_at || null,
     matrix_updated_at: matrixEintrag?.updated_at || null
 };
-dienstteilungSpeichern(
+bestaetigeDplAenderung(
     fahrer,
     datum,
     istFrei ? "Frei" : "Leer",
