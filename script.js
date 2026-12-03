@@ -4014,8 +4014,14 @@ async function dienstteilungSchliessen() {
     document.getElementById("dienstteilungOverlay")
         .style.display = "none";
 
-    await teilungSperrenFreigeben();
-    async function teilungSperrenSetzen(fahrer1, fahrer2, datum) {
+       await teilungSperrenFreigeben();
+
+    if (dragDropDaten) {
+        await dragDropAbbrechen();
+    }
+}
+
+async function teilungSperrenSetzen(fahrer1, fahrer2, datum) {
     const zellen = [
         { fahrer: fahrer1, datum },
         { fahrer: fahrer2, datum }
@@ -4050,11 +4056,6 @@ async function dienstteilungSchliessen() {
 
     starteTeilungSperrVerlaengerung();
     return true;
-}
-
-    if (dragDropDaten) {
-        await dragDropAbbrechen();
-    }
 }
 function teilungInfoUmschalten() {
 
