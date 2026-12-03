@@ -168,7 +168,16 @@ function istDienstVerplant(
     dienst,
     datum
 ) {
+const istGeteilt = aktiveDienstteilungen.some(
+    teilung =>
+        teilung.datum === datum &&
+        teilung.dienst === dienst &&
+        teilung.status === "Aktiv"
+);
 
+if (istGeteilt) {
+    return true;
+}
     for (const key in plan) {
 
         const eintrag =
@@ -2689,7 +2698,8 @@ await ladeDienste();
 await ladeFahrzeuge();
 await ladeWochenmatrix();
 await ladePlanung();
-  await ladeGespeicherteOffeneDienste();  
+  await ladeGespeicherteOffeneDienste(); 
+    await ladeAktiveDienstteilungen();
 await ladeFehlzeiten(); 
 await ladeFahrer();
     fuelleStandorte();
