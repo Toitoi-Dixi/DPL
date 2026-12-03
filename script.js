@@ -1189,6 +1189,40 @@ function artGeaendert() {
     }
 
 }
+function zellenKontextmenueOeffnen(event, fahrer, datum) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    aktuellerFahrer = fahrer;
+    aktuellesDatum = datum;
+
+    const menue = document.getElementById("zellenKontextmenue");
+
+    menue.style.left = Math.min(
+        event.clientX,
+        window.innerWidth - 220
+    ) + "px";
+
+    menue.style.top = Math.min(
+        event.clientY,
+        window.innerHeight - 60
+    ) + "px";
+
+    menue.style.display = "block";
+}
+function kontextEintragEntfernen() {
+    document.getElementById("zellenKontextmenue")
+        .style.display = "none";
+
+    entferneEintrag();
+}
+document.addEventListener("click", function (event) {
+    const menue = document.getElementById("zellenKontextmenue");
+
+    if (menue && !menue.contains(event.target)) {
+        menue.style.display = "none";
+    }
+});
 function entferneEintrag() {
 
     const key = getKey(
@@ -2625,6 +2659,11 @@ if (teilung) {
     "', '" +
     datum +
     "')\"" +
+       " oncontextmenu=\"zellenKontextmenueOeffnen(event, '" +
+fahrer.name +
+"', '" +
+datum +
+"'); return false;\"" +       
     " onclick=\"zelleBearbeiten('" +
     fahrer.name +
     "','" +
