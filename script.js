@@ -1496,7 +1496,7 @@ const neuerWert =
 
     const bestaetigen = function () {
 
-        dienstteilungSpeichern(
+        bestaetigeDplAenderung(
             aktuellerFahrer,
             aktuellesDatum,
             alterWert,
