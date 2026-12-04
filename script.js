@@ -1317,7 +1317,8 @@ document.getElementById("zellenInfoOverlay")
             );
 
         if (error) throw error;
-
+await ladeZellenInformationen();
+ladePlan();
         zellenInfoSchliessen();
 
         zeigeMeldung("✅ Zellinformation gespeichert");
@@ -1963,7 +1964,23 @@ const neuerWert =
 let gespeicherteOffeneDienste = [];
 let aktiveDienstteilungen = [];
 let aktiveZusatzdienste = [];
+let zellenInformationen = [];
 
+async function ladeZellenInformationen() {
+    const { data, error } = await supabaseClient
+        .from("DPL_Zelleninfo")
+        .select("fahrer, datum, info");
+
+    if (error) {
+        console.error(
+            "Fehler beim Laden der Zellinformationen:",
+            error
+        );
+        return;
+    }
+
+    zellenInformationen = data || [];
+}
 async function ladeAktiveZusatzdienste() {
     const { data, error } = await supabaseClient
         .from("DPL_Zusatzdienste")
@@ -3135,6 +3152,21 @@ zusatzdienste.forEach(z => {
         z.dienst +
         "</div>";
 });
+            });
+
+// Prüfen, ob die Fahrerzelle eine Information enthält
+const hatZellenInfo = zellenInformationen.some(z =>
+    z.fahrer === fahrer.name &&
+    z.datum === datum &&
+    z.info &&
+    z.info.trim() !== ""
+);
+
+const infoSymbol = hatZellenInfo
+    ? "<span style='color:red; font-size:14px; font-weight:bold;' title='Zellinformation vorhanden'>ⓘ</span>"
+    : "";
+
+let tagesKlasse = "";
             let tagesKlasse = "";
 
             if (tag.getDay() === 6) {
@@ -3167,9 +3199,14 @@ datum +
     datum +
     "')\">" +
 
-                "<div class='dienst'>" +
-                text1 +
-                "</div>" +
+              "<div class='dienst' style='position:relative;'>" +
+text1 +
+(infoSymbol
+    ? "<span style='position:absolute; top:0; right:2px;'>" +
+      infoSymbol +
+      "</span>"
+    : "") +
+"</div>" +
 
                 "<div class='fahrzeug'>" +
                 text2 +
@@ -3257,7 +3294,8 @@ await ladeWochenmatrix();
 await ladePlanung();
   await ladeGespeicherteOffeneDienste(); 
     await ladeAktiveDienstteilungen();
-await ladeAktiveZusatzdienste();    
+await ladeAktiveZusatzdienste();   
+    await ladeZellenInformationen();
 await ladeFehlzeiten(); 
 await ladeFahrer();
     fuelleStandorte();
