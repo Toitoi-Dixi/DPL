@@ -4170,7 +4170,7 @@ async function fehlzeitLoeschen(id) {
         return;
     }
 
-    dienstteilungSpeichern(
+   bestaetigeDplAenderung(
         fehlzeit.fahrer,
         fehlzeit.von + " bis " + fehlzeit.bis,
         fehlzeit.art,
