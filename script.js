@@ -3163,9 +3163,7 @@ const hatZellenInfo = zellenInformationen.some(z =>
 const infoSymbol = hatZellenInfo
     ? "<span style='color:red; font-size:14px; font-weight:bold;' title='Zellinformation vorhanden'>ⓘ</span>"
     : "";
-
-let tagesKlasse = "";
-            let tagesKlasse = "";
+ let tagesKlasse = "";
 
             if (tag.getDay() === 6) {
                 tagesKlasse = "samstag";
