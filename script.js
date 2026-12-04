@@ -3822,7 +3822,7 @@ const bisherigeEinteilung =
         ? betroffeneDienste.join("<br>")
         : "Keine Dienste betroffen";
 
-dienstteilungSpeichern(
+bestaetigeDplAenderung(
     fahrer,
     von + " bis " + bis,
     bisherigeEinteilung,
