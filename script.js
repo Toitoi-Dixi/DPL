@@ -2456,49 +2456,68 @@ if (sperrIntervall !== null) {
     dragDropDaten = null;
 }
 async function dragDropErsetzen() {
-
     if (!dragDropDaten) {
         return;
     }
 
+    const daten = { ...dragDropDaten };
+
     const neuesFahrzeug =
         document.getElementById("dragDropFahrzeug").value;
 
-    console.log("Dienst ersetzen:", {
-        fahrer: dragDropDaten.fahrer,
-        datum: dragDropDaten.datum,
-        alterDienst: dragDropDaten.bisherigerDienst,
-        neuerDienst: dragDropDaten.dienst,
-        fahrzeug: neuesFahrzeug
-    });
+    // Drag-&-Drop-Fenster ausblenden
+    document.getElementById("dragDropOverlay")
+        .style.display = "none";
 
-  const { error } = await supabaseClient.rpc(
-    "dpl_aenderung_speichern",
-    {
-        p_fahrer: dragDropDaten.fahrer,
-        p_datum: dragDropDaten.datum,
-        p_neuer_dienst: dragDropDaten.dienst,
-        p_fahrzeug: neuesFahrzeug,
-        p_plan_id: dragDropDaten.plan_id,
-        p_plan_updated_at: dragDropDaten.plan_updated_at,
-        p_matrix_updated_at: dragDropDaten.matrix_updated_at
-    }
-);
+    // Sicherheitsabfrage anzeigen
+    bestaetigeDplAenderung(
+        daten.fahrer,
+        daten.datum,
+        "Dienst: " + (daten.bisherigerDienst || "Leer"),
+        "Dienst: " + daten.dienst +
+            " | Fahrzeug: " + (neuesFahrzeug || "-"),
 
-if (error) {
-    console.error(error);
-    zeigeMeldung("❌ Dienstwechsel konnte nicht gespeichert werden");
-    return;
-}
+        async function () {
+            try {
+                const { error } = await supabaseClient.rpc(
+                    "dpl_aenderung_speichern",
+                    {
+                        p_fahrer: daten.fahrer,
+                        p_datum: daten.datum,
+                        p_neuer_dienst: daten.dienst,
+                        p_fahrzeug: neuesFahrzeug,
+                        p_plan_id: daten.plan_id,
+                        p_plan_updated_at: daten.plan_updated_at,
+                        p_matrix_updated_at: daten.matrix_updated_at
+                    }
+                );
 
-await ladePlanung();
-await ladeGespeicherteOffeneDienste();
+                if (error) {
+                    throw error;
+                }
 
-await dragDropAbbrechen();
+                await ladePlanung();
+                await ladeGespeicherteOffeneDienste();
+                await ladeAktiveDienstteilungen();
+                await ladeAktiveZusatzdienste();
 
-ladePlan();
+                ladePlan();
+                offeneDiensteAnzeigen();
 
-zeigeMeldung("✅ Dienstwechsel gespeichert");
+                zeigeMeldung("✅ Dienstwechsel gespeichert");
+
+            } catch (error) {
+                console.error(error);
+
+                zeigeMeldung(
+                    "❌ Dienstwechsel konnte nicht gespeichert werden"
+                );
+
+            } finally {
+                await dragDropAbbrechen();
+            }
+        }
+    );
 }
 async function dragDropZusaetzlich() {
     if (!dragDropDaten) {
