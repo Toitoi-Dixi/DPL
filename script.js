@@ -1227,7 +1227,13 @@ function artGeaendert() {
 function zellenKontextmenueOeffnen(event, fahrer, datum) {
     event.preventDefault();
     event.stopPropagation();
+// Alte Zusatzdienst-Auswahlliste entfernen
+const alteZusatzListe =
+    document.getElementById("zusatzdienstAuswahl");
 
+if (alteZusatzListe) {
+    alteZusatzListe.remove();
+}
     aktuellerFahrer = fahrer;
     aktuellesDatum = datum;
 const teilung = aktiveDienstteilungen.find(t =>
