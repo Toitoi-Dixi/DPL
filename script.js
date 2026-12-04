@@ -1410,7 +1410,40 @@ if (!sperrenErfolgreich) {
     return;
 }
 
-console.log("Dienstteilung zum Aufheben:", teilung); 
+ bestaetigeDplAenderung(
+    teilung.fahrer1 + " / " + teilung.fahrer2,
+    teilung.datum,
+    "✂️ Geteilter Dienst: " + teilung.dienst,
+    "Teilung aufheben: " + teilung.dienst +
+        "<br>Vollständiger Dienst wird wieder offen",
+    async function () {
+        try {
+            const { error } = await supabaseClient.rpc(
+                "dpl_dienstteilung_aufheben",
+                {
+                    p_teilung_id: teilung.id
+                }
+            );
+
+            if (error) throw error;
+
+            await ladePlanung();
+            await ladeGespeicherteOffeneDienste();
+            await ladeAktiveDienstteilungen();
+
+            ladePlan();
+            offeneDiensteAnzeigen();
+            zeigeMeldung("✅ Dienstteilung aufgehoben");
+
+        } catch (error) {
+            console.error(error);
+            zeigeMeldung("❌ Dienstteilung konnte nicht aufgehoben werden");
+
+        } finally {
+            await teilungSperrenFreigeben();
+        }
+    }
+);
 }
 async function pruefePlanStand() {
 
