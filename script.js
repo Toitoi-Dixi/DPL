@@ -3152,9 +3152,7 @@ zusatzdienste.forEach(z => {
         z.dienst +
         "</div>";
 });
-            });
-
-// Prüfen, ob die Fahrerzelle eine Information enthält
+          // Prüfen, ob die Fahrerzelle eine Information enthält
 const hatZellenInfo = zellenInformationen.some(z =>
     z.fahrer === fahrer.name &&
     z.datum === datum &&
