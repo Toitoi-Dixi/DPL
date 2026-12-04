@@ -369,6 +369,18 @@ function konfliktFortfahren() {
 }
 
 async function konfliktAbbrechen() {
+    if (zellenInfoBestaetigungOffen) {
+    zellenInfoBestaetigungOffen = false;
+    konfliktCallback = null;
+
+    document.getElementById("konfliktOverlay")
+        .style.display = "none";
+
+    document.getElementById("zellenInfoOverlay")
+        .style.display = "flex";
+
+    return;
+}
 if (teilungBestaetigungOffen) {
     teilungBestaetigungOffen = false;
 konfliktCallback = null;
@@ -974,6 +986,7 @@ let teilungSperren = [];
 let teilungBestaetigungOffen = false;
 let kontextEntfernenAktiv = false;
 let zusatzdienstAufhebenSperre = null;
+let zellenInfoBestaetigungOffen = false;
 let teilungSperrIntervall = null;
 
 let urspruenglicherPlanStand = null;
@@ -1231,6 +1244,99 @@ function zellenInfoZaehlen() {
     document.getElementById("zellenInfoZaehler")
         .textContent = text.length + " / 500";
 }
+async function zellenInfoOeffnen() {
+    document.getElementById("zellenKontextmenue")
+        .style.display = "none";
+
+    const fahrer = aktuellerFahrer;
+    const datum = aktuellesDatum;
+
+    const { data, error } = await supabaseClient
+        .from("DPL_Zelleninfo")
+        .select("info")
+        .eq("fahrer", fahrer)
+        .eq("datum", datum)
+        .maybeSingle();
+
+    if (error) {
+        console.error(error);
+        zeigeMeldung("❌ Zellinformation konnte nicht geladen werden");
+        return;
+    }
+
+    document.getElementById("zellenInfoTitel")
+        .textContent = fahrer + " | " + datum;
+
+    document.getElementById("zellenInfoText")
+        .value = data?.info || "";
+
+    zellenInfoZaehlen();
+
+    document.getElementById("zellenInfoOverlay")
+        .style.display = "flex";
+}
+function zellenInfoSchliessen() {
+    document.getElementById("zellenInfoOverlay")
+        .style.display = "none";
+}
+async function zellenInfoSpeichern() {
+    const fahrer = aktuellerFahrer;
+    const datum = aktuellesDatum;
+
+    const info = document
+        .getElementById("zellenInfoText")
+        .value.trim();
+
+    if (info.length > 500) {
+        zeigeMeldung("⚠️ Maximal 500 Zeichen erlaubt");
+        return;
+    }
+document.getElementById("zellenInfoOverlay")
+    .style.display = "none";
+    zellenInfoBestaetigungOffen = true;
+ bestaetigeDplAenderung(
+    fahrer,
+    datum,
+    "Bisherige Zellinformation",
+    "Zellinformation speichern (" + info.length + " Zeichen)",
+  async function () {
+      zellenInfoBestaetigungOffen = false;
+    try {
+        const { error } = await supabaseClient
+            .from("DPL_Zelleninfo")
+            .upsert(
+                {
+                    fahrer: fahrer,
+                    datum: datum,
+                    info: info,
+                    updated_at: new Date().toISOString()
+                },
+                {
+                    onConflict: "fahrer,datum"
+                }
+            );
+
+        if (error) throw error;
+
+        zellenInfoSchliessen();
+
+        zeigeMeldung("✅ Zellinformation gespeichert");
+
+  } catch (error) {
+    console.error(error);
+
+    document.getElementById("zellenInfoOverlay")
+        .style.display = "flex";
+
+    zeigeMeldung(
+        "❌ Zellinformation konnte nicht gespeichert werden"
+    );
+}
+
+}
+);
+}
+
 function zellenKontextmenueOeffnen(event, fahrer, datum) {
     event.preventDefault();
     event.stopPropagation();
