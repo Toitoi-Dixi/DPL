@@ -372,6 +372,18 @@ async function konfliktAbbrechen() {
 if (teilungBestaetigungOffen) {
     teilungBestaetigungOffen = false;
 konfliktCallback = null;
+    if (zusatzdienstAufhebenSperre) {
+    const sperre = zusatzdienstAufhebenSperre;
+    zusatzdienstAufhebenSperre = null;
+
+    await supabaseClient.rpc(
+        "dpl_zelle_freigeben",
+        {
+            p_fahrer: sperre.fahrer,
+            p_datum: sperre.datum
+        }
+    );
+}
     document.getElementById("konfliktOverlay")
         .style.display = "none";
 
@@ -961,6 +973,7 @@ let sperrIntervall = null;
 let teilungSperren = [];
 let teilungBestaetigungOffen = false;
 let kontextEntfernenAktiv = false;
+let zusatzdienstAufhebenSperre = null;
 let teilungSperrIntervall = null;
 
 let urspruenglicherPlanStand = null;
@@ -1228,6 +1241,19 @@ const teilungButton =
 
 teilungButton.style.display =
     teilung ? "block" : "none";
+    const hatZusatzdienst = aktiveZusatzdienste.some(z =>
+    z.fahrer === fahrer &&
+    z.datum === datum &&
+    z.status === "Aktiv"
+);
+
+const zusatzButton =
+    document.getElementById("kontextZusatzdienstEntfernen");
+
+if (zusatzButton) {
+    zusatzButton.style.display =
+        hatZusatzdienst ? "block" : "none";
+}
     const menue = document.getElementById("zellenKontextmenue");
 
     menue.style.left = Math.min(
@@ -1241,6 +1267,124 @@ teilungButton.style.display =
     ) + "px";
 
     menue.style.display = "block";
+}
+function kontextZusatzdienstAuswaehlen() {
+    const zusatzdienste = aktiveZusatzdienste.filter(z =>
+        z.fahrer === aktuellerFahrer &&
+        z.datum === aktuellesDatum &&
+        z.status === "Aktiv"
+    );
+
+    if (zusatzdienste.length === 0) {
+        zeigeMeldung("❌ Kein aktiver Zusatzdienst vorhanden");
+        return;
+    }
+async function kontextZusatzdienstAufheben(zusatz) {
+    if (!zusatz || zusatz.status !== "Aktiv") {
+        zeigeMeldung("❌ Kein aktiver Zusatzdienst ausgewählt");
+        return;
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+        "dpl_zelle_sperren",
+        {
+            p_fahrer: zusatz.fahrer,
+            p_datum: zusatz.datum
+        }
+    );
+
+    if (error || data !== true) {
+        zeigeMeldung("🔒 Fahrerzelle ist bereits gesperrt");
+        return;
+    }
+zusatzdienstAufhebenSperre = {
+    fahrer: zusatz.fahrer,
+    datum: zusatz.datum
+};
+    bestaetigeDplAenderung(
+    zusatz.fahrer,
+    zusatz.datum,
+    "➕ Zusatzdienst: " + zusatz.dienst,
+    "Zusatzdienst aufheben: " + zusatz.dienst +
+        "<br>Dienst wird wieder offen",
+    async function () {
+        try {
+            const { error } = await supabaseClient.rpc(
+                "dpl_zusatzdienst_aufheben",
+                {
+                    p_zusatzdienst_id: zusatz.id
+                }
+            );
+
+            if (error) throw error;
+
+            await ladePlanung();
+            await ladeGespeicherteOffeneDienste();
+            await ladeAktiveZusatzdienste();
+
+            ladePlan();
+            offeneDiensteAnzeigen();
+
+            zeigeMeldung("✅ Zusatzdienst aufgehoben");
+
+        } catch (error) {
+            console.error(error);
+            zeigeMeldung("❌ Zusatzdienst konnte nicht aufgehoben werden");
+
+    } finally {
+    try {
+        const { error: freigabeFehler } =
+            await supabaseClient.rpc(
+                "dpl_zelle_freigeben",
+                {
+                    p_fahrer: zusatz.fahrer,
+                    p_datum: zusatz.datum
+                }
+            );
+
+        if (freigabeFehler) {
+            console.error(
+                "Zusatzdienst-Sperre konnte nicht freigegeben werden:",
+                freigabeFehler
+            );
+        }
+    } finally {
+        zusatzdienstAufhebenSperre = null;
+    }
+        }   
+    }
+);
+}
+    const menue = document.getElementById("zellenKontextmenue");
+
+    const alteListe =
+    document.getElementById("zusatzdienstAuswahl");
+
+if (alteListe) {
+    alteListe.remove();
+}
+
+const liste = document.createElement("div");
+liste.id = "zusatzdienstAuswahl";
+
+liste.style.borderTop = "1px solid #ccc";
+liste.style.marginTop = "6px";
+liste.style.paddingTop = "6px";
+
+menue.appendChild(liste);
+
+    zusatzdienste.forEach(z => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "🗑️ " + z.dienst;
+        button.style.display = "block";
+
+  button.onclick = function () {
+    menue.style.display = "none";
+    kontextZusatzdienstAufheben(z);
+};
+     liste.appendChild(button);
+    });
 }
 async function kontextEintragEntfernen() {
     document.getElementById("zellenKontextmenue")
