@@ -1224,6 +1224,13 @@ function artGeaendert() {
     }
 
 }
+function zellenInfoZaehlen() {
+    const text =
+        document.getElementById("zellenInfoText").value;
+
+    document.getElementById("zellenInfoZaehler")
+        .textContent = text.length + " / 500";
+}
 function zellenKontextmenueOeffnen(event, fahrer, datum) {
     event.preventDefault();
     event.stopPropagation();
