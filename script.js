@@ -168,6 +168,16 @@ function istDienstVerplant(
     dienst,
     datum
 ) {
+    // Aktive Zusatzdienste berücksichtigen
+const istZusatzdienst = aktiveZusatzdienste.some(z =>
+    z.datum === datum &&
+    z.dienst === dienst &&
+    z.status === "Aktiv"
+);
+
+if (istZusatzdienst) {
+    return true;
+}
 const istGeteilt = aktiveDienstteilungen.some(
     teilung =>
         teilung.datum === datum &&
@@ -1689,6 +1699,24 @@ const neuerWert =
 ========================== */
 let gespeicherteOffeneDienste = [];
 let aktiveDienstteilungen = [];
+let aktiveZusatzdienste = [];
+
+async function ladeAktiveZusatzdienste() {
+    const { data, error } = await supabaseClient
+        .from("DPL_Zusatzdienste")
+        .select("*")
+        .eq("status", "Aktiv");
+
+    if (error) {
+        console.error(
+            "Fehler beim Laden der Zusatzdienste:",
+            error
+        );
+        return;
+    }
+
+    aktiveZusatzdienste = data || [];
+}
 async function ladeAktiveDienstteilungen() {
 
     const { data, error } = await supabaseClient
@@ -2322,6 +2350,58 @@ ladePlan();
 
 zeigeMeldung("✅ Dienstwechsel gespeichert");
 }
+async function dragDropZusaetzlich() {
+    if (!dragDropDaten) {
+        zeigeMeldung("❌ Kein Dienst ausgewählt");
+        return;
+    }
+
+    const daten = { ...dragDropDaten };
+
+    const fahrzeug =
+        document.getElementById("dragDropFahrzeug").value;
+document.getElementById("dragDropOverlay")
+    .style.display = "none";
+    bestaetigeDplAenderung(
+        daten.fahrer,
+        daten.datum,
+        "Bestehender Dienst bleibt erhalten",
+        "Zusätzlicher Dienst: " + daten.dienst,
+        async function () {
+            try {
+                const { error } = await supabaseClient.rpc(
+                    "dpl_zusatzdienst_speichern",
+                    {
+                        p_fahrer: daten.fahrer,
+                        p_datum: daten.datum,
+                        p_dienst: daten.dienst,
+                        p_fahrzeug: fahrzeug
+                    }
+                );
+
+           if (error) throw error;
+
+await ladePlanung();
+await ladeGespeicherteOffeneDienste();
+await ladeAktiveDienstteilungen();
+await ladeAktiveZusatzdienste();
+ladePlan();
+offeneDiensteAnzeigen();
+
+zeigeMeldung("✅ Zusatzdienst gespeichert");   
+
+            } catch (error) {
+                console.error(error);
+                zeigeMeldung(
+                    "❌ Zusatzdienst konnte nicht gespeichert werden"
+                );
+
+            } finally {
+                await dragDropAbbrechen();
+            }
+        }
+    );
+}
 async function dragDropTeilen() {
     if (!dragDropDaten) {
         zeigeMeldung("Kein Dienst ausgewählt");
@@ -2756,7 +2836,21 @@ if (teilung) {
         text1 = geteilterDienst;
     }
 }
+const zusatzdienste = aktiveZusatzdienste.filter(z =>
+    z.fahrer === fahrer.name &&
+    z.datum === datum &&
+    z.status === "Aktiv"
+);
 
+zusatzdienste.forEach(z => {
+    text1 +=
+        "<div style='font-size:11px; margin-top:4px;'>" +
+        "➕ Zusatzdienst" +
+        "</div>" +
+        "<div style='font-size:12px;'>" +
+        z.dienst +
+        "</div>";
+});
             let tagesKlasse = "";
 
             if (tag.getDay() === 6) {
@@ -2879,6 +2973,7 @@ await ladeWochenmatrix();
 await ladePlanung();
   await ladeGespeicherteOffeneDienste(); 
     await ladeAktiveDienstteilungen();
+await ladeAktiveZusatzdienste();    
 await ladeFehlzeiten(); 
 await ladeFahrer();
     fuelleStandorte();
