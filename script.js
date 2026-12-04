@@ -2710,9 +2710,11 @@ header +=
     "'>" +
  
     wd +
-    "<br>" +
-    tag.getDate() +
-    "</th>";    
+"<br>" +
+String(tag.getDate()).padStart(2, "0") +
+"." +
+String(tag.getMonth() + 1).padStart(2, "0") +
+"</th>";
     }
 
     header += "</tr>";
