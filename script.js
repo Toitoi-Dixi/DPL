@@ -3602,11 +3602,10 @@ fahrzeugStammdaten
                 "option"
             );
 
-        option.value =
-            fahrzeug.interne_ID;
-
-        option.textContent =
-            fahrzeug.interne_ID;
+      option.textContent =
+    (fahrzeug.kennzeichen || "-") +
+    " | " +
+    fahrzeug.interne_ID;
 
         fahrzeugSelect.appendChild(
             option
