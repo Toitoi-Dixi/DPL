@@ -3775,7 +3775,7 @@ async function fahrzeugStatusSpeichern() {
         document.getElementById(
             "fahrzeugStatusDatum").value;
 
-    const { error } =
+    const {data, error } =
         await supabaseClient
             .from("Fahrzeug_Stammdaten")
             .update({
@@ -3798,10 +3798,11 @@ async function fahrzeugStatusSpeichern() {
             ? statusDatum
             : null
 })
-            .eq(
-                "interne_ID",
-                fahrzeugID
-            );
+      .eq(
+    "interne_ID",
+    fahrzeugID
+)
+.select("interne_ID, status");  
 console.log("Fahrzeugstatus Ergebnis:", {
     fahrzeugID,
     neuerStatus,
