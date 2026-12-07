@@ -580,3 +580,14 @@ button[onclick^="teilungTeilInfoUmschalten"] {
     color: #dc2626;
     margin-top: 15px;
 }
+/* Fahrzeugstatus-Fenster */
+
+#fahrzeugStatusOverlay .modal {
+    font-size: 18px;
+}
+
+#fahrzeugStatusOverlay select,
+#fahrzeugStatusOverlay input,
+#fahrzeugStatusOverlay button {
+    font-size: 18px;
+}
