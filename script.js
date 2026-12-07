@@ -3806,7 +3806,6 @@ console.log("Fahrzeugstatus Ergebnis:", {
     fahrzeugID,
     neuerStatus,
     statusDatum,
-    data,
     error
 });
     if (error) {
