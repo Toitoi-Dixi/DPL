@@ -3068,7 +3068,8 @@ else if (
 
    text2 =
     "<span class='warnung'>" +
-    "⚠ Werkstatt" +
+    "⚠ Werkstatt - " +
+       fahrzeug.kennzeichen + 
     "</span>";
 
 }
@@ -3106,12 +3107,12 @@ else if (
 
 
         }
-        else {
-
-            text2 =
-                daten.fahrzeug;
-
-        }
+ else {
+    text2 =
+        fahrzeug.kennzeichen +
+        " | " +
+        fahrzeug.interne_ID;
+}
 
     }
 
