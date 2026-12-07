@@ -591,3 +591,8 @@ button[onclick^="teilungTeilInfoUmschalten"] {
 #fahrzeugStatusOverlay button {
     font-size: 18px;
 }
+.warnung {
+    color: red;
+    font-size: 12px;
+    font-weight: bold;
+}
