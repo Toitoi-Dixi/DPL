@@ -3802,7 +3802,13 @@ async function fahrzeugStatusSpeichern() {
                 "interne_ID",
                 fahrzeugID
             );
-
+console.log("Fahrzeugstatus Ergebnis:", {
+    fahrzeugID,
+    neuerStatus,
+    statusDatum,
+    data,
+    error
+});
     if (error) {
 
         console.log(error);
@@ -3825,10 +3831,6 @@ await ladeFahrzeuge();
     schliesseFahrzeugStatus();
 
 }
-
-
-
-
 function dienstStatusAendern() {
 
     const select =
