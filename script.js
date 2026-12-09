@@ -3737,10 +3737,12 @@ select.innerHTML = "";
         option.value =
             fahrzeug.interne_ID;
 
-        option.text =
-            fahrzeug.kennzeichen +
-            " - " +
-            fahrzeug.interne_ID;
+      option.text =
+    fahrzeug.kennzeichen +
+    " | " +
+    fahrzeug.interne_ID +
+    " | " +
+    (fahrzeug.status || "Unbekannt");
 
         select.appendChild(
             option
@@ -3824,12 +3826,12 @@ console.log("Fahrzeugstatus Ergebnis:", {
 
 await ladeFahrzeuge();
 
-    zeigeMeldung(
-        "✅ Status geändert"
-    );
+await fahrzeugStatusAendern();
 
-    schliesseFahrzeugStatus();
+document.getElementById("fahrzeugStatusSelect").value =
+    fahrzeugID;
 
+zeigeMeldung("✅ Fahrzeugstatus geändert");
 }
 function dienstStatusAendern() {
 
