@@ -3486,13 +3486,19 @@ const standortReihenfolge = [
 ];
 
 standorte.sort((a, b) => {
-    const positionA = standortReihenfolge.indexOf(a.trim());
-    const positionB = standortReihenfolge.indexOf(b.trim());
+    const normalisieren = wert =>
+        wert.trim().replace(/\s*\/\s*/g, "/");
 
-    return (
-        (positionA === -1 ? 999 : positionA) -
-        (positionB === -1 ? 999 : positionB)
+    const positionA = standortReihenfolge.indexOf(
+        normalisieren(a)
     );
+
+    const positionB = standortReihenfolge.indexOf(
+        normalisieren(b)
+    );
+
+    return (positionA < 0 ? 999 : positionA) -
+           (positionB < 0 ? 999 : positionB);
 });
     standorte.forEach(
         standort => {
