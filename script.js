@@ -3660,7 +3660,7 @@ fahrzeugStammdaten
             document.createElement(
                 "option"
             );
-
+option.value = String(fahrzeug.interne_ID);
       option.textContent =
     (fahrzeug.kennzeichen || "-") +
     " | " +
