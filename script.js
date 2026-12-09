@@ -3476,7 +3476,19 @@ function fuelleStandorte() {
                 )
                 .filter(Boolean)
         )];
+const standortReihenfolge = [
+    "Liesing",
+    "Raasdorf",
+    "Graz/Spittal",
+    "Wels",
+    "Hall",
+    "Dispo/Fuhrpark"
+];
 
+standorte.sort((a, b) =>
+    standortReihenfolge.indexOf(a) -
+    standortReihenfolge.indexOf(b)
+);
     standorte.forEach(
         standort => {
 
