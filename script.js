@@ -3916,14 +3916,19 @@ if (
         zeigeMeldung("❌ Matrixeintrag konnte nicht geändert werden.");
         return;
     }
-
+if (!data || data.length !== 1) {
+    zeigeMeldung(
+        "❌ Keine eindeutige Aktualisierung möglich. Bitte Berechtigung prüfen."
+    );
+    return;
+}
     await ladeWochenmatrix();
     matrixEintragAnzeigen();
 
     zeigeMeldung("✅ Wochenmatrix erfolgreich aktualisiert.");
     return;
 }  
- const { error } = await supabaseClient
+const { data, error } = await supabaseClient
     .from("Wochenmatrix")
     .insert({
         fahrer: fahrer,
@@ -3931,14 +3936,20 @@ if (
         dienst: dienst,
         fahrzeug: null,
         status: "Aktiv"
-    });
+    })
+    .select("id");
 
 if (error) {
     console.error(error);
     zeigeMeldung("❌ Matrixeintrag konnte nicht gespeichert werden.");
     return;
 }
-
+if (!data || data.length !== 1) {
+    zeigeMeldung(
+        "❌ Speicherung konnte nicht eindeutig bestätigt werden."
+    );
+    return;
+}
 await ladeWochenmatrix();
 matrixEintragAnzeigen();
 
