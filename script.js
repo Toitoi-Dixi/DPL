@@ -3985,7 +3985,7 @@ document.getElementById("matrixFahrer").onchange =
 
 document.getElementById("matrixWochentag").onchange =
     matrixEintragAnzeigen;
-};
+
     overlay.style.display = "flex";
 }
 async function fahrzeugStatusSpeichern() {
