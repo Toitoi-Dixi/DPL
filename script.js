@@ -3886,10 +3886,14 @@ function matrixDiensteFuellen() {
     select.appendChild(optionLeer);
 
     dienste
-        .filter(d =>
-            d.standort === standort &&
-            d.status === "Aktiv"
-        )
+     .filter(d =>
+    d.standort === standort &&
+    d.status !== "Reserve" &&
+    istDienstAktiv(
+        d.bezeichnung,
+        aktuellesDatum
+    )
+)
         .forEach(dienst => {
             const option =
                 document.createElement("option");
@@ -3909,11 +3913,11 @@ function matrixFahrerFuellen() {
 
     select.innerHTML = "";
 
-    const fahrerListe = fahrerStammdaten.filter(f =>
-        f.standort === standort &&
-        f.standort !== "Dispo/Fuhrpark"
-    );
-
+const fahrerListe = fahrerStammdaten.filter(f =>
+    f.standort === standort &&
+    f.standort !== "Dispo/Fuhrpark" &&
+    f.status === "Aktiv"
+);
     fahrerListe.forEach(fahrer => {
         const option = document.createElement("option");
 
