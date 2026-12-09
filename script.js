@@ -3843,6 +3843,107 @@ function schliesseFahrzeugStatus() {
     ).style.display = "none";
 
 }
+async function matrixVerwaltungSpeichern() {
+
+    const fahrer =
+        document.getElementById("matrixFahrer").value;
+
+    const wochentag =
+        document.getElementById("matrixWochentag").value;
+
+    const dienst =
+        document.getElementById("matrixDienst").value;
+
+    if (!fahrer || !wochentag || !dienst) {
+        zeigeMeldung("❌ Bitte Fahrer, Wochentag und Dienst auswählen");
+        return;
+    }
+const konflikt = wochenmatrix.find(m =>
+    m.wochentag === wochentag &&
+    m.dienst === dienst &&
+    m.fahrer !== fahrer
+);
+
+if (konflikt) {
+    zeigeMeldung(
+        "❌ Dienst " + dienst +
+        " ist am " + wochentag +
+        " bereits " + konflikt.fahrer +
+        " zugeordnet."
+    );
+    return;
+}
+    const bestehenderEintrag = wochenmatrix.find(m =>
+    m.fahrer === fahrer &&
+    m.wochentag === wochentag
+);
+
+if (
+    bestehenderEintrag &&
+    bestehenderEintrag.dienst === dienst
+) {
+    zeigeMeldung("ℹ️ Dieser Dienst ist bereits zugeordnet.");
+    return;
+}
+    if (bestehenderEintrag) {
+
+    const bestaetigt = confirm(
+        "⚠️ Bestehende Wochenmatrix ändern?\n\n" +
+        "Fahrer: " + fahrer + "\n" +
+        "Wochentag: " + wochentag + "\n\n" +
+        "Bisheriger Dienst: " +
+        (bestehenderEintrag.dienst || "Keiner") + "\n" +
+        "Neuer Dienst: " + dienst
+    );
+
+    if (!bestaetigt) {
+        return;
+    }
+}
+  if (bestehenderEintrag) {
+
+   const { data, error } = await supabaseClient
+    .from("Wochenmatrix")
+    .update({
+        dienst: dienst,
+        status: "Aktiv"
+    })
+    .eq("id", bestehenderEintrag.id)
+    .select("id");
+
+    if (error) {
+        console.error(error);
+        zeigeMeldung("❌ Matrixeintrag konnte nicht geändert werden.");
+        return;
+    }
+
+    await ladeWochenmatrix();
+    matrixEintragAnzeigen();
+
+    zeigeMeldung("✅ Wochenmatrix erfolgreich aktualisiert.");
+    return;
+}  
+ const { error } = await supabaseClient
+    .from("Wochenmatrix")
+    .insert({
+        fahrer: fahrer,
+        wochentag: wochentag,
+        dienst: dienst,
+        fahrzeug: null,
+        status: "Aktiv"
+    });
+
+if (error) {
+    console.error(error);
+    zeigeMeldung("❌ Matrixeintrag konnte nicht gespeichert werden.");
+    return;
+}
+
+await ladeWochenmatrix();
+matrixEintragAnzeigen();
+
+zeigeMeldung("✅ Wochenmatrix erfolgreich gespeichert.");   
+}
 function matrixVerwaltungSchliessen() {
     document.getElementById("matrixVerwaltungOverlay")
         .style.display = "none";
