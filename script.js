@@ -3054,11 +3054,7 @@ if (istReserve) {
                         daten.fahrzeug
                     )
             );
-        console.log("Fahrzeugprüfung:", {
-    datum: datum,
-    gespeichertesFahrzeug: daten.fahrzeug,
-    gefunden: fahrzeug || null
-});
+
     if (!fahrzeug) {
 
    text2 =
