@@ -405,6 +405,54 @@ Schließen
     </div>
 </div>
 </div>  
+    <!-- WOCHENMATRIX VERWALTUNG -->
+<div id="matrixVerwaltungOverlay"
+     class="modalOverlay"
+     style="display:none;">
+
+    <div class="modal">
+
+        <h2>📋 Wochenmatrix verwalten</h2>
+
+        <label for="matrixStandort">Standort</label>
+        <select id="matrixStandort"></select>
+
+        <label for="matrixFahrer">Fahrer</label>
+        <select id="matrixFahrer"></select>
+
+        <label for="matrixWochentag">Wochentag</label>
+        <select id="matrixWochentag">
+            <option value="Montag">Montag</option>
+            <option value="Dienstag">Dienstag</option>
+            <option value="Mittwoch">Mittwoch</option>
+            <option value="Donnerstag">Donnerstag</option>
+            <option value="Freitag">Freitag</option>
+            <option value="Samstag">Samstag</option>
+            <option value="Sonntag">Sonntag</option>
+        </select>
+
+        <label for="matrixDienst">Dienst</label>
+        <select id="matrixDienst"></select>
+
+        <div class="modalButtons">
+            <button type="button"
+                    onclick="matrixVerwaltungSpeichern()">
+                ✅ Speichern
+            </button>
+
+            <button type="button"
+                    onclick="matrixVerwaltungEntfernen()">
+                🗑️ Entfernen
+            </button>
+
+            <button type="button"
+                    onclick="matrixVerwaltungSchliessen()">
+                ❌ Abbrechen
+            </button>
+        </div>
+
+    </div>
+</div>
        <div id="dienstNeuOverlay"
         class="modalOverlay">
         <div class="modal">
