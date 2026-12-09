@@ -3843,16 +3843,21 @@ function schliesseFahrzeugStatus() {
     ).style.display = "none";
 
 }
-async function matrixVerwaltungSpeichern() {
+async function matrixVerwaltungSpeichern(
+    matrixBestaetigt = false,
+    bestaetigteAuswahl = null
+) {
+    const fahrer = bestaetigteAuswahl
+        ? bestaetigteAuswahl.fahrer
+        : document.getElementById("matrixFahrer").value;
 
-    const fahrer =
-        document.getElementById("matrixFahrer").value;
+    const wochentag = bestaetigteAuswahl
+        ? bestaetigteAuswahl.wochentag
+        : document.getElementById("matrixWochentag").value;
 
-    const wochentag =
-        document.getElementById("matrixWochentag").value;
-
-    const dienst =
-        document.getElementById("matrixDienst").value;
+    const dienst = bestaetigteAuswahl
+        ? bestaetigteAuswahl.dienst
+        : document.getElementById("matrixDienst").value;
 
     if (!fahrer || !wochentag || !dienst) {
         zeigeMeldung("❌ Bitte Fahrer, Wochentag und Dienst auswählen");
@@ -3885,20 +3890,23 @@ if (
     zeigeMeldung("ℹ️ Dieser Dienst ist bereits zugeordnet.");
     return;
 }
-    if (bestehenderEintrag) {
+if (bestehenderEintrag && !matrixBestaetigt) {
 
-    const bestaetigt = confirm(
-        "⚠️ Bestehende Wochenmatrix ändern?\n\n" +
-        "Fahrer: " + fahrer + "\n" +
-        "Wochentag: " + wochentag + "\n\n" +
-        "Bisheriger Dienst: " +
-        (bestehenderEintrag.dienst || "Keiner") + "\n" +
-        "Neuer Dienst: " + dienst
+    const text =
+        "<b>Fahrer:</b> " + fahrer + "<br>" +
+        "<b>Wochentag:</b> " + wochentag + "<br><br>" +
+        "<b>Bisheriger Dienst:</b> " +
+        (bestehenderEintrag.dienst || "Keiner") + "<br>" +
+        "<b>Neuer Dienst:</b> " + dienst;
+
+    zeigeKonflikt(
+        "⚠️ Wochenmatrix ändern?",
+        text,
+        "Änderung bestätigen",
+        () => matrixVerwaltungSpeichern(true)
     );
 
-    if (!bestaetigt) {
-        return;
-    }
+    return;
 }
   if (bestehenderEintrag) {
 
