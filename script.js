@@ -10,6 +10,7 @@ const supabaseClient =
         supabaseKey
     );
 let aktuelleBenutzerRolle = null;
+let aktuelleBenutzerStandorte = [];
 async function benutzerAnmelden() {
     const email = document.getElementById("loginEmail").value.trim();
     const passwort = document.getElementById("loginPasswort").value;
@@ -33,7 +34,7 @@ const { data: { user } } = await supabaseClient.auth.getUser();
 
 const { data: rollenDaten, error: rollenFehler } = await supabaseClient
     .from("benutzer_rollen")
-    .select("rolle")
+    .select("rolle, standort")
     .eq("user_id", user.id)
     .single();
 
@@ -45,6 +46,9 @@ if (rollenFehler || !rollenDaten) {
 }
 
 aktuelleBenutzerRolle = rollenDaten.rolle;
+   aktuelleBenutzerStandorte =
+    rollenDaten.standort || [];
+ 
 document.getElementById("btnFuhrpark").style.display =
     (aktuelleBenutzerRolle === "fuhrpark" ||
      aktuelleBenutzerRolle === "admin")
@@ -3838,6 +3842,151 @@ function schliesseFahrzeugStatus() {
         "fahrzeugStatusOverlay"
     ).style.display = "none";
 
+}
+function matrixVerwaltungSchliessen() {
+    document.getElementById("matrixVerwaltungOverlay")
+        .style.display = "none";
+}
+function matrixEintragAnzeigen() {
+    const fahrer =
+        document.getElementById("matrixFahrer").value;
+
+    const wochentag =
+        document.getElementById("matrixWochentag").value;
+
+    const dienstSelect =
+        document.getElementById("matrixDienst");
+
+    const eintrag = wochenmatrix.find(m =>
+        m.fahrer === fahrer &&
+        m.wochentag === wochentag
+    );
+
+    if (!eintrag) {
+        dienstSelect.value = "";
+        return;
+    }
+
+    dienstSelect.value = eintrag.dienst || "";
+}
+function matrixDiensteFuellen() {
+    const select =
+        document.getElementById("matrixDienst");
+
+    select.innerHTML = "";
+
+    const standort =
+        document.getElementById("matrixStandort").value;
+
+    const optionLeer =
+        document.createElement("option");
+
+    optionLeer.value = "";
+    optionLeer.textContent = "Bitte Dienst auswählen";
+    select.appendChild(optionLeer);
+
+    dienste
+        .filter(d =>
+            d.standort === standort &&
+            d.status === "Aktiv"
+        )
+        .forEach(dienst => {
+            const option =
+                document.createElement("option");
+
+            option.value = dienst.bezeichnung;
+            option.textContent = dienst.bezeichnung;
+
+            select.appendChild(option);
+        });
+}
+function matrixFahrerFuellen() {
+    const standort =
+        document.getElementById("matrixStandort").value;
+
+    const select =
+        document.getElementById("matrixFahrer");
+
+    select.innerHTML = "";
+
+    const fahrerListe = fahrerStammdaten.filter(f =>
+        f.standort === standort &&
+        f.standort !== "Dispo/Fuhrpark"
+    );
+
+    fahrerListe.forEach(fahrer => {
+        const option = document.createElement("option");
+
+        option.value = fahrer.name;
+        option.textContent = fahrer.name;
+
+        select.appendChild(option);
+    });
+}
+function matrixStandorteFuellen() {
+    const select =
+        document.getElementById("matrixStandort");
+
+    select.innerHTML = "";
+
+    const reihenfolge = [
+        "Liesing",
+        "Raasdorf",
+        "Graz/Spittal",
+        "Wels",
+        "Hall"
+    ];
+
+    const erlaubteStandorte =
+        aktuelleBenutzerRolle === "admin"
+            ? reihenfolge
+            : reihenfolge.filter(standort =>
+                aktuelleBenutzerStandorte.includes(standort)
+            );
+
+    erlaubteStandorte.forEach(standort => {
+        const option = document.createElement("option");
+
+        option.value = standort;
+        option.textContent = standort;
+
+        select.appendChild(option);
+    });
+}
+function matrixVerwaltungOeffnen() {
+    const overlay =
+        document.getElementById("matrixVerwaltungOverlay");
+
+    if (!overlay) {
+        zeigeMeldung("❌ Wochenmatrix-Fenster nicht gefunden");
+        return;
+    }
+matrixStandorteFuellen();
+
+const standortSelect =
+    document.getElementById("matrixStandort");
+
+if (standortSelect.options.length === 0) {
+    zeigeMeldung("🔒 Keine Berechtigung zur Matrixverwaltung");
+    return;
+}
+matrixFahrerFuellen();
+matrixDiensteFuellen();
+matrixEintragAnzeigen();
+
+standortSelect.onchange = function () {
+    matrixFahrerFuellen();
+    matrixDiensteFuellen();
+    matrixEintragAnzeigen();
+};
+
+document.getElementById("matrixFahrer").onchange =
+    matrixEintragAnzeigen;
+
+document.getElementById("matrixWochentag").onchange =
+    matrixEintragAnzeigen;
+};
+    overlay.style.display = "flex";
 }
 async function fahrzeugStatusSpeichern() {
 
