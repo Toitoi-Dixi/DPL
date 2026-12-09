@@ -3860,12 +3860,7 @@ async function fahrzeugStatusSpeichern() {
     fahrzeugID
 )
 .select("interne_ID, status");  
-console.log("Fahrzeugstatus Ergebnis:", {
-    fahrzeugID,
-    neuerStatus,
-    statusDatum,
-    error
-});
+
     if (error) {
 
         console.log(error);
