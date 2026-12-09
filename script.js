@@ -82,8 +82,7 @@ let ausgewaehlteFehlzeitId = null;
 const standortReihenfolge = [
     "Liesing",
     "Raasdorf",
-    "Graz",
-    "Spittal",
+    "Graz/Spittal",
     "Wels",
     "Hall",
     "Dispo/ Fuhrpark"
