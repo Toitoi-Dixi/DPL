@@ -3054,7 +3054,12 @@ if (istReserve) {
                         daten.fahrzeug
                     )
             );
-if (!fahrzeug) {
+        console.log("Fahrzeugprüfung:", {
+    datum: datum,
+    gespeichertesFahrzeug: daten.fahrzeug,
+    gefunden: fahrzeug || null
+});
+    if (!fahrzeug) {
 
    text2 =
     "<span class='warnung'>" +
