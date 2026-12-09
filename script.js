@@ -3485,10 +3485,15 @@ const standortReihenfolge = [
     "Dispo/Fuhrpark"
 ];
 
-standorte.sort((a, b) =>
-    standortReihenfolge.indexOf(a) -
-    standortReihenfolge.indexOf(b)
-);
+standorte.sort((a, b) => {
+    const positionA = standortReihenfolge.indexOf(a.trim());
+    const positionB = standortReihenfolge.indexOf(b.trim());
+
+    return (
+        (positionA === -1 ? 999 : positionA) -
+        (positionB === -1 ? 999 : positionB)
+    );
+});
     standorte.forEach(
         standort => {
 
