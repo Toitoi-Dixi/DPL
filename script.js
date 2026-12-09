@@ -3025,7 +3025,19 @@ else if (planEintrag?.art === "Frei") {
 else {
      
     text1 = daten.dienst;
+// Reservedienst in der Fahrerzelle kennzeichnen
+const istReserve = dienste.some(d =>
+    d.bezeichnung === daten.dienst &&
+    d.status === "Reserve"
+);
 
+if (istReserve) {
+    text1 =
+        "<span style='font-size:11px; color:#b8860b;'>" +
+        "🟡 Reserve" +
+        "</span><br>" +
+        text1;
+}
     if (!daten.fahrzeug) {
 
         text2 = "";
@@ -3124,9 +3136,17 @@ const teilung = aktiveDienstteilungen.find(t =>
 );
 
 if (teilung) {
+    const istReserveTeilung = dienste.some(d =>
+    d.bezeichnung === teilung.dienst &&
+    d.status === "Reserve"
+);
+
+const reserveTeilungText = istReserveTeilung
+    ? "🟡 Reserve | "
+    : "";
     const geteilterDienst =
         "<div style='font-size:11px; font-weight:normal;'>" +
-        "✂️ + Geteilter Dienst" +
+   "✂️ + " + reserveTeilungText + "Geteilter Dienst" +
         "</div>" +
         "<div style='font-size:12px;'>" +
         teilung.dienst +
@@ -3145,9 +3165,17 @@ const zusatzdienste = aktiveZusatzdienste.filter(z =>
 );
 
 zusatzdienste.forEach(z => {
+    const istReserveZusatz = dienste.some(d =>
+    d.bezeichnung === z.dienst &&
+    d.status === "Reserve"
+);
+
+const reserveText = istReserveZusatz
+    ? "🟡 Reserve | "
+    : "";
     text1 +=
         "<div style='font-size:11px; margin-top:4px;'>" +
-        "➕ Zusatzdienst" +
+        "➕ " + reserveText + "Zusatzdienst" +
         "</div>" +
         "<div style='font-size:12px;'>" +
         z.dienst +
@@ -3489,6 +3517,25 @@ async function ladeAbwesenheitsarten() {
         data;
 
 }
+function istDienstAktiv(dienstName, datum) {
+    const dienst = dienste.find(
+        d => d.bezeichnung === dienstName
+    );
+
+    if (!dienst) {
+        return true;
+    }
+
+    if (
+        dienst.status === "Inaktiv" &&
+        dienst.inaktiv_ab &&
+        datum >= dienst.inaktiv_ab
+    ) {
+        return false;
+    }
+
+    return true;
+}
 async function ladeDienste() {
 
     const dienstSelect =
@@ -3554,7 +3601,12 @@ const dienstGruppe =
 
 dienstGruppe.label =
     "📋 Reguläre Dienste";
-    data.forEach(dienst => {
+data.filter(dienst =>
+    istDienstAktiv(
+        dienst.bezeichnung,
+        aktuellesDatum
+    )
+).forEach(dienst => {
 
         const option =
             document.createElement(
@@ -3564,8 +3616,10 @@ dienstGruppe.label =
         option.value =
             dienst.bezeichnung;
 
-        option.textContent =
-            dienst.bezeichnung;
+      option.textContent =
+    dienst.status === "Reserve"
+        ? "🟡 Reserve | " + dienst.bezeichnung
+        : dienst.bezeichnung;
 
         dienstGruppe.appendChild(
             option
@@ -3853,8 +3907,10 @@ function dienstStatusAendern() {
             option.value =
                 dienst.bezeichnung;
 
-            option.textContent =
-                dienst.bezeichnung;
+          option.textContent =
+    dienst.bezeichnung +
+    " | " +
+    (dienst.status || "Unbekannt");
 
             select.appendChild(
                 option
