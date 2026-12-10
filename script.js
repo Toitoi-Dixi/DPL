@@ -2846,7 +2846,7 @@ const bis =
 
 if (isNaN(von) || isNaN(bis))
         return;
-
+const matrixKonflikte = [];
     const tage = [];
 
     const d =
@@ -3034,12 +3034,44 @@ const datum =
                 w.fahrer === fahrer.name &&
                 w.wochentag === wochentag
         );
+         let matrixDienstKonflikt = false;     
+if (eintrag?.dienst) {
 
-    daten = {
-        art: "Dienst",
-        dienst: eintrag?.dienst || "",
-        fahrzeug: eintrag?.fahrzeug || ""
-    };
+    const konflikt = Object.entries(plan).find(([key, p]) => {
+        const trenner = key.lastIndexOf("_");
+        const andererFahrer = key.slice(0, trenner);
+        const planDatum = key.slice(trenner + 1);
+
+        return (
+            planDatum === datum &&
+            andererFahrer !== fahrer.name &&
+            p.art === "Dienst" &&
+            p.dienst === eintrag.dienst &&
+            !findeFehlzeit(andererFahrer, datum)
+        );
+    });
+
+    if (konflikt) {
+        matrixDienstKonflikt = true;
+        const trenner = konflikt[0].lastIndexOf("_");
+
+        matrixKonflikte.push({
+            datum: datum,
+            dienst: eintrag.dienst,
+            matrixFahrer: fahrer.name,
+            planFahrer: konflikt[0].slice(0, trenner)
+        });
+    }
+}
+daten = {
+    art: "Dienst",
+    dienst: matrixDienstKonflikt
+        ? ""
+        : (eintrag?.dienst || ""),
+    fahrzeug: matrixDienstKonflikt
+        ? ""
+        : (eintrag?.fahrzeug || "")
+};
 }
       const planEintrag =
     plan[
@@ -3321,7 +3353,30 @@ text1 +
 
         tbody.innerHTML += row;
     }
+if (
+    matrixKonflikte.length > 0 &&
+    document.getElementById("konfliktOverlay").style.display !== "flex"
+) {
 
+    const meldung = matrixKonflikte.map(k => {
+        return (
+            "<b>Datum:</b> " + k.datum + "<br>" +
+            "<b>Dienst:</b> " + k.dienst + "<br>" +
+            "<b>Matrixfahrer:</b> " + k.matrixFahrer + "<br>" +
+            "<b>Manuell eingeteilt:</b> " + k.planFahrer
+        );
+    }).join("<hr>");
+
+    zeigeKonflikt(
+        "⚠️ Wochenmatrix-Konflikte",
+        "Folgende Matrixdienste sind bereits manuell verplant:<br><br>" +
+        meldung +
+        "<br><br>Bitte die Einteilungen überprüfen." +
+        "<br>Nach der Behebung den DPL mit F5 neu laden.",
+        "Verstanden",
+        () => {}
+    );
+}
     offeneDiensteAnzeigen();
 }
 
