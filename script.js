@@ -4047,6 +4047,75 @@ matrixEintragAnzeigen();
 
 zeigeMeldung("✅ Wochenmatrix erfolgreich gespeichert.");   
 }
+async function matrixVerwaltungEntfernen() {
+
+    const fahrer =
+        document.getElementById("matrixFahrer").value;
+
+    const wochentag =
+        document.getElementById("matrixWochentag").value;
+
+    const eintrag = wochenmatrix.find(m =>
+        m.fahrer === fahrer &&
+        m.wochentag === wochentag
+    );
+
+    if (!eintrag) {
+        zeigeMeldung(
+            "ℹ️ Für diesen Fahrer und Wochentag ist kein Matrixdienst vorhanden."
+        );
+        return;
+    }
+const text =
+    "<b>⚠️ Achtung!</b><br><br>" +
+    "Der Matrixdienst <b>" + eintrag.dienst +
+    "</b> wird dauerhaft aus der Wochenmatrix entfernt!<br><br>" +
+    "<b>Hinweis:</b> Einen einzelnen Dienst " +
+    "direkt in der DPL-Zelle entfernen.<br><br>" +
+    "Fortfahren?";
+
+zeigeKonflikt(
+    "Dienst aus Wochenmatrix entfernen?",
+    text,
+    "Fortfahren",
+async () => {
+
+    const { data, error } = await supabaseClient
+        .from("Wochenmatrix")
+        .delete()
+        .eq("id", eintrag.id)
+        .eq("fahrer", eintrag.fahrer)
+        .eq("wochentag", eintrag.wochentag)
+        .eq("dienst", eintrag.dienst)
+        .select("id");
+
+    if (error) {
+        console.error(error);
+        zeigeMeldung(
+            "❌ Matrixdienst konnte nicht entfernt werden."
+        );
+        return;
+    }
+
+    if (!data || data.length !== 1) {
+        zeigeMeldung(
+            "❌ Matrixeintrag wurde nicht entfernt. Bitte Planung aktualisieren."
+        );
+        return;
+    }
+
+    await ladeWochenmatrix();
+    matrixEintragAnzeigen();
+    ladePlan();
+
+    zeigeMeldung(
+        "✅ Matrixdienst erfolgreich entfernt."
+    );
+}
+
+);
+}
+
 function matrixVerwaltungSchliessen() {
     document.getElementById("matrixVerwaltungOverlay")
         .style.display = "none";
