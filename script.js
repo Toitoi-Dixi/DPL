@@ -5019,6 +5019,7 @@ function starteRealtime() {
             async () => {
 
                 await ladePlanung();
+                await ladeWochenmatrix();
                 await ladeFehlzeiten();
                 await ladeFahrzeuge();
                 await ladeGespeicherteOffeneDienste();
