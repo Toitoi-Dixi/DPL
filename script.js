@@ -3976,7 +3976,13 @@ if (bestehenderEintrag && !matrixBestaetigt) {
         "⚠️ Wochenmatrix ändern?",
         text,
         "Änderung bestätigen",
-        () => matrixVerwaltungSpeichern(true)
+() => matrixVerwaltungSpeichern(true, {
+    fahrer: fahrer,
+    wochentag: wochentag,
+    dienst: dienst,
+    bisherigeId: bestehenderEintrag.id,
+    bisherigerDienst: bestehenderEintrag.dienst
+})
     );
 
     return;
@@ -3989,8 +3995,13 @@ if (bestehenderEintrag && !matrixBestaetigt) {
         dienst: dienst,
         status: "Aktiv"
     })
-    .eq("id", bestehenderEintrag.id)
-    .select("id");
+  .eq("id", bestehenderEintrag.id)
+.eq(
+    "dienst",
+    bestaetigteAuswahl?.bisherigerDienst ??
+        bestehenderEintrag.dienst
+)
+.select("id");
 
     if (error) {
         console.error(error);
