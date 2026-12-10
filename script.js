@@ -122,6 +122,57 @@ function findeFehlzeit(fahrerName, datum) {
             fehlzeit.bis >= datum
     ) || null;
 }
+function findeFahrzeugKonflikt(fahrzeug, datum, aktuellerFahrer) {
+
+    if (!fahrzeug) {
+        return null;
+    }
+
+    const wochentag = [
+        "Sonntag", "Montag", "Dienstag",
+        "Mittwoch", "Donnerstag",
+        "Freitag", "Samstag"
+    ][new Date(datum + "T00:00:00").getDay()];
+
+    for (const fahrer of fahrerStammdaten) {
+
+        if (fahrer.name === aktuellerFahrer) {
+            continue;
+        }
+
+        const eintrag = plan[getKey(fahrer.name, datum)];
+
+        if (eintrag) {
+
+            if (
+                eintrag.art === "Dienst" &&
+                String(eintrag.fahrzeug) === String(fahrzeug)
+            ) {
+                return fahrer.name;
+            }
+
+        } else {
+
+            if (findeFehlzeit(fahrer.name, datum)) {
+                continue;
+            }
+
+            const matrix = wochenmatrix.find(w =>
+                w.fahrer === fahrer.name &&
+                w.wochentag === wochentag
+            );
+
+            if (
+                matrix?.fahrzeug &&
+                String(matrix.fahrzeug) === String(fahrzeug)
+            ) {
+                return fahrer.name;
+            }
+        }
+    }
+
+    return null;
+}
 function findeDienstKonflikt(dienst, datum, aktuellerFahrer) {
 
     const wochentag = [
@@ -1935,7 +1986,29 @@ const neuerWert =
         );
 
     };
+if (art === "Dienst" && fahrzeug) {
 
+    const fahrzeugKonflikt = findeFahrzeugKonflikt(
+        fahrzeug,
+        aktuellesDatum,
+        aktuellerFahrer
+    );
+
+if (fahrzeugKonflikt) {
+    zeigeKonflikt(
+        "⚠️ Fahrzeug bereits zugeordnet",
+        "Dieses Fahrzeug ist am " +
+        aktuellesDatum +
+        " bereits bei " +
+        fahrzeugKonflikt +
+        " eingeteilt.<br><br>" +
+        "Eine Doppelzuweisung ist nicht erlaubt.",
+        "Verstanden",
+        () => {}
+    );
+    return;
+}
+}
     if (art === "Dienst" && dienst) {
 
         const konflikt = findeDienstKonflikt(
