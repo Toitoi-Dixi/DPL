@@ -276,7 +276,40 @@ if (istGeteilt) {
         }
 
     }
+const wochentag = [
+    "Sonntag", "Montag", "Dienstag",
+    "Mittwoch", "Donnerstag",
+    "Freitag", "Samstag"
+][new Date(datum + "T00:00:00").getDay()];
 
+const matrixVerplant = wochenmatrix.some(m => {
+
+    if (
+        m.wochentag !== wochentag ||
+        m.dienst !== dienst
+    ) {
+        return false;
+    }
+
+    const eintrag = plan[getKey(m.fahrer, datum)];
+
+    if (findeFehlzeit(m.fahrer, datum)) {
+        return false;
+    }
+
+    if (eintrag) {
+        return (
+            eintrag.art === "Dienst" &&
+            eintrag.dienst === dienst
+        );
+    }
+
+    return true;
+});
+
+if (matrixVerplant) {
+    return true;
+}
     return false;
 
 }
