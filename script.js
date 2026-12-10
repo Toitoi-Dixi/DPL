@@ -3047,7 +3047,50 @@ const datum =
                         datum
                     )
                 ];
+const matrixZellenEintrag = daten;
+const matrixKonfliktPruefen =
+    !matrixZellenEintrag ||
+    matrixZellenEintrag.art === "Leer";
+            const matrixWochentag = [
+    "Sonntag", "Montag", "Dienstag",
+    "Mittwoch", "Donnerstag",
+    "Freitag", "Samstag"
+][tag.getDay()];
 
+const matrixEintragAktuell = wochenmatrix.find(w =>
+    w.fahrer === fahrer.name &&
+    w.wochentag === matrixWochentag
+);
+                let matrixDienstKonflikt = false;     
+if (matrixKonfliktPruefen && matrixEintragAktuell?.dienst) {
+
+
+    const konflikt = Object.entries(plan).find(([key, p]) => {
+        const trenner = key.lastIndexOf("_");
+        const andererFahrer = key.slice(0, trenner);
+        const planDatum = key.slice(trenner + 1);
+
+        return (
+            planDatum === datum &&
+            andererFahrer !== fahrer.name &&
+            p.art === "Dienst" &&
+            p.dienst === matrixEintragAktuell.dienst &&
+            !findeFehlzeit(andererFahrer, datum)
+        );
+    });
+
+    if (konflikt) {
+        matrixDienstKonflikt = true;
+        const trenner = konflikt[0].lastIndexOf("_");
+
+        matrixKonflikte.push({
+            datum: datum,
+            dienst: matrixEintragAktuell.dienst,
+            matrixFahrer: fahrer.name,
+            planFahrer: konflikt[0].slice(0, trenner)
+        });
+    }
+}
           if (!daten) {
 
     const wochentag =
@@ -3067,35 +3110,7 @@ const datum =
                 w.fahrer === fahrer.name &&
                 w.wochentag === wochentag
         );
-         let matrixDienstKonflikt = false;     
-if (eintrag?.dienst) {
-
-    const konflikt = Object.entries(plan).find(([key, p]) => {
-        const trenner = key.lastIndexOf("_");
-        const andererFahrer = key.slice(0, trenner);
-        const planDatum = key.slice(trenner + 1);
-
-        return (
-            planDatum === datum &&
-            andererFahrer !== fahrer.name &&
-            p.art === "Dienst" &&
-            p.dienst === eintrag.dienst &&
-            !findeFehlzeit(andererFahrer, datum)
-        );
-    });
-
-    if (konflikt) {
-        matrixDienstKonflikt = true;
-        const trenner = konflikt[0].lastIndexOf("_");
-
-        matrixKonflikte.push({
-            datum: datum,
-            dienst: eintrag.dienst,
-            matrixFahrer: fahrer.name,
-            planFahrer: konflikt[0].slice(0, trenner)
-        });
-    }
-}
+     
 daten = {
     art: "Dienst",
     dienst: matrixDienstKonflikt
