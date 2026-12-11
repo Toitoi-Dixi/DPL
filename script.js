@@ -3413,7 +3413,7 @@ const infoSymbol = hatZellenInfo
                 tagesKlasse = "samstag";
             }
 
-            if (tag.getDay() === 0) {
+            if (tag.getDay() === 0 || oesterreichischerFeiertag(tag)) {
                 tagesKlasse = "sonntag";
             }
 
