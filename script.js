@@ -2835,6 +2835,79 @@ starteTeilungSperrVerlaengerung();
 /* ==========================
    MATRIX
 ========================== */
+function oesterreichischerFeiertag(datum) {
+
+    const monat = datum.getMonth() + 1;
+    const tag = datum.getDate();
+
+    const festeFeiertage = {
+        "1-1": "Neujahr",
+        "1-6": "Heilige Drei Könige",
+        "5-1": "Staatsfeiertag",
+        "8-15": "Mariä Himmelfahrt",
+        "10-26": "Nationalfeiertag",
+        "11-1": "Allerheiligen",
+        "12-8": "Mariä Empfängnis",
+        "12-25": "Christtag",
+        "12-26": "Stefanitag"
+    };
+
+    const festerFeiertag =
+    festeFeiertage[monat + "-" + tag];
+
+if (festerFeiertag) {
+    return festerFeiertag;
+}
+
+const ostern =
+    berechneOstersonntag(datum.getFullYear());
+
+const beweglicheFeiertage = [
+    [1, "Ostermontag"],
+    [39, "Christi Himmelfahrt"],
+    [50, "Pfingstmontag"],
+    [60, "Fronleichnam"]
+];
+
+for (const [tage, name] of beweglicheFeiertage) {
+
+    const feiertag = new Date(ostern);
+    feiertag.setDate(feiertag.getDate() + tage);
+
+    if (
+        feiertag.getMonth() === datum.getMonth() &&
+        feiertag.getDate() === datum.getDate()
+    ) {
+        return name;
+    }
+}
+
+return "";
+}
+function berechneOstersonntag(jahr) {
+    const a = jahr % 19;
+    const b = Math.floor(jahr / 100);
+    const c = jahr % 100;
+    const d = Math.floor(b / 4);
+    const e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4);
+    const k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k + 7) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+
+    const monat = Math.floor(
+        (h + l - 7 * m + 114) / 31
+    );
+
+    const tag =
+        ((h + l - 7 * m + 114) % 31) + 1;
+
+    return new Date(jahr, monat - 1, tag);
+}
+
 function getKW(datum) {
 
     const d =
