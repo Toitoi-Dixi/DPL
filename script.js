@@ -77,6 +77,7 @@ let alleFahrer = [];
 let fahrerStammdaten = [];
 let fahrzeugStammdaten = [];
 let wochenmatrix = [];
+let offeneWocheStart = null;
 let abwesenheitsarten = [];
 let plan = {};
 let konfliktCallback = null;
@@ -2387,7 +2388,29 @@ liste.forEach(eintrag => {
 return eindeutig;
 
 }
+function offeneWocheWeiter() {
 
+    if (!offeneWocheStart) return;
+
+    const bisWert =
+        document.getElementById("bis").value;
+
+    const letzterMontag = ermittleWochenMontag(
+        new Date(bisWert + "T00:00:00")
+    );
+
+    const naechsterMontag = new Date(offeneWocheStart);
+    naechsterMontag.setDate(
+        naechsterMontag.getDate() + 7
+    );
+
+    if (naechsterMontag > letzterMontag) {
+        return;
+    }
+
+    offeneWocheStart = naechsterMontag;
+    offeneDiensteAnzeigen();
+}
 
 function offeneDiensteAnzeigen() {
 
@@ -2400,9 +2423,54 @@ function offeneDiensteAnzeigen() {
 
     const standort =
     document.getElementById("offeneDiensteStandort").value;
+const vonWert = document.getElementById("von").value;
+const bisWert = document.getElementById("bis").value;
 
+const vonDatum = new Date(vonWert + "T00:00:00");
+const bisDatum = new Date(bisWert + "T00:00:00");
+
+if (
+    isNaN(vonDatum.getTime()) ||
+    isNaN(bisDatum.getTime()) ||
+    vonDatum > bisDatum
+) {
+    return;
+}
+
+const ersterMontag = ermittleWochenMontag(vonDatum);
+const letzterMontag = ermittleWochenMontag(bisDatum);
+
+if (
+    !offeneWocheStart ||
+    offeneWocheStart < ersterMontag ||
+    offeneWocheStart > letzterMontag
+) {
+    offeneWocheStart = ersterMontag;
+}
+    const wochenEnde = new Date(offeneWocheStart);
+wochenEnde.setDate(wochenEnde.getDate() + 6);
+
+const datumFormat = datum =>
+    datum.toLocaleDateString("de-AT", {
+        day: "2-digit",
+        month: "2-digit"
+    });
+
+document.getElementById("offeneWocheAnzeige").textContent =
+    "KW " + getKW(offeneWocheStart) +
+    " (" + datumFormat(offeneWocheStart) +
+    " - " + datumFormat(wochenEnde) + ")";
 const liste = offeneDiensteErmitteln().filter(eintrag => {
+const dienstDatum = new Date(
+    eintrag.datum + "T00:00:00"
+);
 
+if (
+    dienstDatum < offeneWocheStart ||
+    dienstDatum > wochenEnde
+) {
+    return false;
+}
     if (standort === "Alle") {
         return true;
     }
@@ -3005,7 +3073,24 @@ function berechneOstersonntag(jahr) {
 
     return new Date(jahr, monat - 1, tag);
 }
+function ermittleWochenMontag(datum) {
 
+    const montag = new Date(datum);
+    montag.setHours(0, 0, 0, 0);
+
+    const wochentag = montag.getDay();
+
+    const differenz =
+        wochentag === 0
+            ? -6
+            : 1 - wochentag;
+
+    montag.setDate(
+        montag.getDate() + differenz
+    );
+
+    return montag;
+}
 function getKW(datum) {
 
     const d =
