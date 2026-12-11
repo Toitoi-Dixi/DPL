@@ -2388,6 +2388,29 @@ liste.forEach(eintrag => {
 return eindeutig;
 
 }
+function offeneWocheZurueck() {
+
+    if (!offeneWocheStart) return;
+
+    const vonWert =
+        document.getElementById("von").value;
+
+    const ersterMontag = ermittleWochenMontag(
+        new Date(vonWert + "T00:00:00")
+    );
+
+    const vorherigerMontag = new Date(offeneWocheStart);
+    vorherigerMontag.setDate(
+        vorherigerMontag.getDate() - 7
+    );
+
+    if (vorherigerMontag < ersterMontag) {
+        return;
+    }
+
+    offeneWocheStart = vorherigerMontag;
+    offeneDiensteAnzeigen();
+}
 function offeneWocheWeiter() {
 
     if (!offeneWocheStart) return;
