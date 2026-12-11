@@ -283,8 +283,13 @@ const wochentag = [
 ][new Date(datum + "T00:00:00").getDay()];
 
 const matrixVerplant = wochenmatrix.some(m => {
+    if (oesterreichischerFeiertag(
+    new Date(datum + "T00:00:00")
+)) {
+    return false;
+}
 
-    if (
+  if (
         m.wochentag !== wochentag ||
         m.dienst !== dienst
     ) {
@@ -2146,7 +2151,47 @@ async function ladeGespeicherteOffeneDienste() {
 function offeneDiensteErmitteln() {
 
     const liste = [];
+const vonDatum = document.getElementById("von").value;
+const bisDatum = document.getElementById("bis").value;
 
+const von = new Date(vonDatum + "T00:00:00");
+const bis = new Date(bisDatum + "T00:00:00");
+    if (!isNaN(von.getTime()) && !isNaN(bis.getTime())) {
+
+    const tag = new Date(von);
+
+    while (tag <= bis) {
+
+        if (oesterreichischerFeiertag(tag)) {
+
+            const datum =
+                tag.getFullYear() + "-" +
+                String(tag.getMonth() + 1).padStart(2, "0") + "-" +
+                String(tag.getDate()).padStart(2, "0");
+
+            const wochentag = [
+                "Sonntag", "Montag", "Dienstag",
+                "Mittwoch", "Donnerstag",
+                "Freitag", "Samstag"
+            ][tag.getDay()];
+
+            wochenmatrix
+                .filter(m => m.wochentag === wochentag && m.dienst)
+                .forEach(m => {
+
+                    if (!istDienstVerplant(m.dienst, datum)) {
+                        liste.push({
+                            datum: datum,
+                            dienst: m.dienst
+                        });
+                    }
+
+                });
+        }
+
+        tag.setDate(tag.getDate() + 1);
+    }
+}
     for (const key in plan) {
 
         const eintrag = plan[key];
@@ -3138,6 +3183,7 @@ const matrixEintragAktuell = wochenmatrix.find(w =>
     w.fahrer === fahrer.name &&
     w.wochentag === matrixWochentag
 );
+            const istFeiertag = !!oesterreichischerFeiertag(tag);
                 let matrixDienstKonflikt = false;     
 if (matrixKonfliktPruefen && matrixEintragAktuell?.dienst) {
 
@@ -3171,10 +3217,10 @@ if (matrixKonfliktPruefen && matrixEintragAktuell?.dienst) {
 if (!daten) {
     daten = {
         art: "Dienst",
-        dienst: matrixDienstKonflikt
+        dienst: (matrixDienstKonflikt || istFeiertag)
             ? ""
             : (matrixEintragAktuell?.dienst || ""),
-        fahrzeug: matrixDienstKonflikt
+        fahrzeug: (matrixDienstKonflikt || istFeiertag)
             ? ""
             : (matrixEintragAktuell?.fahrzeug || "")
     };
