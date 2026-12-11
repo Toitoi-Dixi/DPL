@@ -60,6 +60,11 @@ input[type="date"] {
     border-left: 1px solid #d1d5db;
     padding: 15px;
 }
+#offeneDienste {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+}
 
 .offen {
     padding: 10px;
