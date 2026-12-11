@@ -65,7 +65,27 @@ input[type="date"] {
     overflow-x: auto;
     overflow-y: auto;
 }
+.offeneWoche {
+    display: grid;
+    grid-template-columns: repeat(7, 110px);
+    gap: 6px;
+    width: max-content;
+}
 
+.offenerTag {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 5px;
+    min-height: 80px;
+}
+
+.offenerTagTitel {
+    font-weight: bold;
+    text-align: center;
+    padding: 5px 0;
+    border-bottom: 1px solid #d1d5db;
+}
 .offen {
     padding: 10px;
     border: 1px solid #d1d5db;
