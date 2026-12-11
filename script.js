@@ -3011,7 +3011,7 @@ const feiertag = oesterreichischerFeiertag(tag);
             headerKlasse = "samstag";
         }
 
-        if (tag.getDay() === 0 || feiertag) {
+        if (tag.getDay() === 0 || oesterreichischerFeiertag(tag)) {
             headerKlasse = "sonntag";
         }
 
@@ -3026,7 +3026,7 @@ header +=
     "." +
     String(tag.getMonth() + 1).padStart(2, "0") +
     (feiertag
-        ? "<br><span style='font-size:10px; font-weight:bold;'>" +
+        ? "<br><span style='font-size:13px; font-weight:bold;'>" +
           feiertag +
           "</span>"
         : "") +
