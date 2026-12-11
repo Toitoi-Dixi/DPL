@@ -3004,14 +3004,14 @@ let kwHeader =
                 "de-DE",
                 { weekday: "short" }
             );
-
+const feiertag = oesterreichischerFeiertag(tag);
         let headerKlasse = "";
 
         if (tag.getDay() === 6) {
             headerKlasse = "samstag";
         }
 
-        if (tag.getDay() === 0) {
+        if (tag.getDay() === 0 || feiertag) {
             headerKlasse = "sonntag";
         }
 
@@ -3020,13 +3020,17 @@ header +=
     "<th class='" +
     headerKlasse +
     "'>" +
- 
     wd +
-"<br>" +
-String(tag.getDate()).padStart(2, "0") +
-"." +
-String(tag.getMonth() + 1).padStart(2, "0") +
-"</th>";
+    "<br>" +
+    String(tag.getDate()).padStart(2, "0") +
+    "." +
+    String(tag.getMonth() + 1).padStart(2, "0") +
+    (feiertag
+        ? "<br><span style='font-size:10px; font-weight:bold;'>" +
+          feiertag +
+          "</span>"
+        : "") +
+    "</th>";
     }
 
     header += "</tr>";
