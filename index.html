@@ -153,13 +153,25 @@
 
     </div>
 
-    <div class="sidebar">
+ <div class="sidebar">
+    <h3>📋 Offene Dienste</h3>
 
-        <h3>Offene Dienste</h3>
+    <label for="offeneDiensteStandort">
+        Standort
+    </label>
 
-        <div id="offeneDienste"></div>
+   <select id="offeneDiensteStandort"
+        onchange="offeneDiensteAnzeigen()">
+        <option value="Alle">Alle Standorte</option>
+        <option value="Liesing">Liesing</option>
+        <option value="Raasdorf">Raasdorf</option>
+        <option value="Graz/Spittal">Graz/Spittal</option>
+        <option value="Wels">Wels</option>
+        <option value="Hall">Hall</option>
+    </select>
 
-    </div>
+    <div id="offeneDienste"></div>
+</div>
 
 </div>
 
