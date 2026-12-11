@@ -3091,35 +3091,16 @@ if (matrixKonfliktPruefen && matrixEintragAktuell?.dienst) {
         });
     }
 }
-          if (!daten) {
-
-    const wochentag =
-        [
-            "Sonntag",
-            "Montag",
-            "Dienstag",
-            "Mittwoch",
-            "Donnerstag",
-            "Freitag",
-            "Samstag"
-        ][tag.getDay()];
-
-    const eintrag =
-        wochenmatrix.find(
-            w =>
-                w.fahrer === fahrer.name &&
-                w.wochentag === wochentag
-        );
-     
-daten = {
-    art: "Dienst",
-    dienst: matrixDienstKonflikt
-        ? ""
-        : (eintrag?.dienst || ""),
-    fahrzeug: matrixDienstKonflikt
-        ? ""
-        : (eintrag?.fahrzeug || "")
-};
+if (!daten) {
+    daten = {
+        art: "Dienst",
+        dienst: matrixDienstKonflikt
+            ? ""
+            : (matrixEintragAktuell?.dienst || ""),
+        fahrzeug: matrixDienstKonflikt
+            ? ""
+            : (matrixEintragAktuell?.fahrzeug || "")
+    };
 }
       const planEintrag =
     plan[
