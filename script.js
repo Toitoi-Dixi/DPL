@@ -2398,7 +2398,21 @@ function offeneDiensteAnzeigen() {
 
     container.innerHTML = "";
 
-    const liste = offeneDiensteErmitteln();
+    const standort =
+    document.getElementById("offeneDiensteStandort").value;
+
+const liste = offeneDiensteErmitteln().filter(eintrag => {
+
+    if (standort === "Alle") {
+        return true;
+    }
+
+    const dienst = dienste.find(d =>
+        d.bezeichnung === eintrag.dienst
+    );
+
+    return dienst?.standort === standort;
+});
 
     liste.forEach(eintrag => {
 
