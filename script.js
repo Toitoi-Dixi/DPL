@@ -2413,7 +2413,32 @@ const liste = offeneDiensteErmitteln().filter(eintrag => {
 
     return dienst?.standort === standort;
 });
+const wochenContainer = document.createElement("div");
+wochenContainer.className = "offeneWoche";
 
+const wochentage = [
+    "Montag",
+    "Dienstag",
+    "Mittwoch",
+    "Donnerstag",
+    "Freitag",
+    "Samstag",
+    "Sonntag"
+];
+
+wochentage.forEach(wochentag => {
+    const spalte = document.createElement("div");
+    spalte.className = "offenerTag";
+
+    const titel = document.createElement("div");
+    titel.className = "offenerTagTitel";
+    titel.textContent = wochentag;
+
+    spalte.appendChild(titel);
+    wochenContainer.appendChild(spalte);
+});
+
+container.appendChild(wochenContainer);
     liste.forEach(eintrag => {
 
         const element =
@@ -2456,7 +2481,17 @@ const liste = offeneDiensteErmitteln().filter(eintrag => {
 
         });
 
-        container.appendChild(element);
+ const datumObjekt = new Date(
+    eintrag.datum + "T00:00:00"
+);
+
+const wochentagIndex =
+    (datumObjekt.getDay() + 6) % 7;
+
+const zielSpalte =
+    wochenContainer.children[wochentagIndex];
+
+zielSpalte.appendChild(element);
 
     });
 
