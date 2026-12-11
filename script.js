@@ -2529,9 +2529,13 @@ if (planEintrag) {
     }
 
 } else {
+    const istFeiertag = !!oesterreichischerFeiertag(
+        new Date(datum + "T00:00:00")
+    );
 
-    bestehenderDienst = matrixEintrag?.dienst || "";
-
+    bestehenderDienst = istFeiertag
+        ? ""
+        : (matrixEintrag?.dienst || "");
 }
 console.log("Bestehender Dienst:", bestehenderDienst);
   if (istAbwesend && !istFrei) {
