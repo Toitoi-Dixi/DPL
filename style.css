@@ -55,8 +55,8 @@ input[type="date"] {
 }
 
 .sidebar {
-    width: 320px;
-    min-width: 320px;
+    width: 420px;
+    min-width: 420px;
     background: white;
     border-left: 1px solid #d1d5db;
     padding: 15px;
