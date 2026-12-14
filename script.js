@@ -4483,7 +4483,31 @@ async () => {
 
 );
 }
+async function meineLetzteAktionAnzeigen() {
 
+    const { data, error } = await supabaseClient.rpc(
+        "dpl_meine_letzte_aktion"
+    );
+
+    if (error) {
+        console.error(error);
+        zeigeMeldung(
+            "❌ Letzte Aktion konnte nicht geladen werden."
+        );
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        zeigeMeldung(
+            "ℹ️ Noch keine eigene Aktion vorhanden."
+        );
+        return;
+    }
+
+    const eintrag = data[0];
+
+    console.log("Meine letzte Aktion:", eintrag);
+}
 function matrixVerwaltungSchliessen() {
     document.getElementById("matrixVerwaltungOverlay")
         .style.display = "none";
