@@ -4609,19 +4609,30 @@ const htmlSicher = wert => {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 };
+const dienstName =
+    nachher.dienst || vorher.dienst || "";
+
+let aktionText = "Planung geändert";
+
+if (nachher.art === "Leer") {
+    aktionText = dienstName
+        ? 'Dienst "' + dienstName + '" entfernt'
+        : "Eintrag entfernt";
+}
+else if (nachher.art === "Dienst") {
+    aktionText = dienstName
+        ? 'Dienst "' + dienstName + '" zugewiesen'
+        : "Dienst zugewiesen";
+}
+else if (nachher.art === "Frei") {
+    aktionText = "Frei eingetragen";
+}
+
 const text =
     "<b>Zeitpunkt:</b> " + htmlSicher(zeitpunkt) + "<br>" +
-    "<b>Bereich:</b> " + htmlSicher(eintrag.tabelle) + "<br>" +
-    "<b>Aktion:</b> " + htmlSicher(eintrag.aktion) + "<br>" +
     "<b>Fahrer:</b> " + htmlSicher(eintrag.fahrer) + "<br>" +
-    "<b>Planungsdatum:</b> " + htmlSicher(eintrag.plan_datum) +
-    "<hr>" +
-    "<b>Vorher:</b> " +
-    htmlSicher(vorher.art) + " | " +
-    htmlSicher(vorher.dienst) + "<br>" +
-    "<b>Nachher:</b> " +
-    htmlSicher(nachher.art) + " | " +
-    htmlSicher(nachher.dienst);
+    "<b>Datum:</b> " + htmlSicher(eintrag.plan_datum) + "<br>" +
+    "<b>Aktion:</b> " + htmlSicher(aktionText);
 
 document.getElementById("letzteAktionText").innerHTML = text;
 
