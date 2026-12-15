@@ -4483,6 +4483,10 @@ async () => {
 
 );
 }
+function letzteAktionSchliessen() {
+    document.getElementById("letzteAktionOverlay")
+        .style.display = "none";
+}
 async function meineLetzteAktionAnzeigen() {
 
     const { data, error } = await supabaseClient.rpc(
@@ -4506,7 +4510,41 @@ async function meineLetzteAktionAnzeigen() {
 
     const eintrag = data[0];
 
-    console.log("Meine letzte Aktion:", eintrag);
+ const zeitpunkt = new Date(eintrag.zeitpunkt)
+    .toLocaleString("de-AT", {
+        dateStyle: "short",
+        timeStyle: "short",
+        timeZone: "Europe/Vienna"
+    });
+
+const vorher = eintrag.alter_wert || {};
+const nachher = eintrag.neuer_wert || {};
+const htmlSicher = wert => {
+    return String(wert ?? "-")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+};
+const text =
+    "<b>Zeitpunkt:</b> " + htmlSicher(zeitpunkt) + "<br>" +
+    "<b>Bereich:</b> " + htmlSicher(eintrag.tabelle) + "<br>" +
+    "<b>Aktion:</b> " + htmlSicher(eintrag.aktion) + "<br>" +
+    "<b>Fahrer:</b> " + htmlSicher(eintrag.fahrer) + "<br>" +
+    "<b>Planungsdatum:</b> " + htmlSicher(eintrag.plan_datum) +
+    "<hr>" +
+    "<b>Vorher:</b> " +
+    htmlSicher(vorher.art) + " | " +
+    htmlSicher(vorher.dienst) + "<br>" +
+    "<b>Nachher:</b> " +
+    htmlSicher(nachher.art) + " | " +
+    htmlSicher(nachher.dienst);
+
+document.getElementById("letzteAktionText").innerHTML = text;
+
+document.getElementById("letzteAktionOverlay")
+    .style.display = "flex";
 }
 function matrixVerwaltungSchliessen() {
     document.getElementById("matrixVerwaltungOverlay")
