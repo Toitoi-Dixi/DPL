@@ -51,7 +51,8 @@ async function pruefeBenutzerSitzung() {
 
         document.getElementById("loginBereich")
             .style.display = "block";
-
+document.getElementById("loginEmail").value = "";
+document.getElementById("loginPasswort").value = "";
         zeigeMeldung(
             "⚠️ Benutzeranmeldung hat sich geändert. Bitte neu anmelden."
         );
