@@ -2105,7 +2105,17 @@ async function speichernZelle() {
         getKey(aktuellerFahrer, aktuellesDatum);
 
     const alterEintrag = plan[key];
+const vorhandeneFehlzeit = findeFehlzeit(
+    aktuellerFahrer,
+    aktuellesDatum
+);
 
+if (vorhandeneFehlzeit) {
+    zeigeMeldung(
+        "⚠️ Bitte die Abwesenheit über den Fehlzeit-Button entfernen."
+    );
+    return;
+}
    const alterWert =
     alterEintrag?.art === "Dienst"
         ? "Dienst: " + (alterEintrag.dienst || "") +
