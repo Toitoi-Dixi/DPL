@@ -5597,6 +5597,7 @@ function starteRealtime() {
                 await ladeFahrzeuge();
                 await ladeGespeicherteOffeneDienste();
                 await ladeAktiveDienstteilungen();
+                await ladeZellenInformationen();
                 ladePlan();
 
             }
