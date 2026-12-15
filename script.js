@@ -29,6 +29,8 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 let aktuelleBenutzerRolle = null;
 let aktuelleBenutzerStandorte = [];
 let aktuelleBenutzerId = null;
+let realtimeGestartet = false;
+let realtimeKanal = null;
 async function pruefeBenutzerSitzung() {
 
     const { data, error } =
@@ -41,7 +43,9 @@ async function pruefeBenutzerSitzung() {
         !user ||
         !aktuelleBenutzerId ||
         user.id !== aktuelleBenutzerId
-    ) {
+    ) { 
+        await stoppeRealtime();
+        
         aktuelleBenutzerId = null;
         aktuelleBenutzerRolle = null;
         aktuelleBenutzerStandorte = [];
@@ -53,9 +57,8 @@ async function pruefeBenutzerSitzung() {
             .style.display = "block";
 document.getElementById("loginEmail").value = "";
 document.getElementById("loginPasswort").value = "";
-        zeigeMeldung(
-            "⚠️ Benutzeranmeldung hat sich geändert. Bitte neu anmelden."
-        );
+  document.getElementById("loginFehler").textContent =
+    "⚠️ Benutzeranmeldung hat sich geändert. Bitte neu anmelden.";
 
         return false;
     }
@@ -5486,9 +5489,22 @@ function aktuelleAbwesenheiten() {
         "aktuellAbwesendOverlay"
     ).style.display = "flex";
 }
-function starteRealtime() {
+async function stoppeRealtime() {
 
-    supabaseClient
+    if (realtimeKanal) {
+        await supabaseClient.removeChannel(realtimeKanal);
+        realtimeKanal = null;
+    }
+
+    realtimeGestartet = false;
+}
+function starteRealtime() {
+    if (realtimeGestartet) {
+        return;
+    }
+
+    realtimeGestartet = true;
+    realtimeKanal = supabaseClient
         .channel(
             "planung-realtime"
         )
