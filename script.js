@@ -10,7 +10,21 @@ const supabaseClient =
         supabaseKey
     );
 supabaseClient.auth.onAuthStateChange((event, session) => {
+
     console.log("Supabase Auth-Ereignis:", event);
+
+    if (!aktuelleBenutzerId) {
+        return;
+    }
+
+    if (
+        event === "SIGNED_IN" ||
+        event === "SIGNED_OUT"
+    ) {
+        setTimeout(() => {
+            pruefeBenutzerSitzung();
+        }, 0);
+    }
 });
 let aktuelleBenutzerRolle = null;
 let aktuelleBenutzerStandorte = [];
