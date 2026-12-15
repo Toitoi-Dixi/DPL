@@ -230,7 +230,50 @@ function findeFahrzeugKonflikt(fahrzeug, datum, aktuellerFahrer) {
     return null;
 }
 function findeDienstKonflikt(dienst, datum, aktuellerFahrer) {
+const aktiveTeilung = aktiveDienstteilungen.find(t =>
+    t.datum === datum &&
+    t.dienst === dienst &&
+    t.status === "Aktiv"
+);
 
+if (aktiveTeilung) {
+    return (
+        aktiveTeilung.fahrer1 +
+        " / " +
+        aktiveTeilung.fahrer2 +
+        " (geteilter Dienst)"
+    );
+}
+    const aktiverZusatzdienst = aktiveZusatzdienste.find(z =>
+    z.datum === datum &&
+    z.dienst === dienst &&
+    z.status === "Aktiv"
+);
+
+if (aktiverZusatzdienst) {
+    return (
+        aktiverZusatzdienst.fahrer +
+        " (Zusatzdienst)"
+    );
+}
+    for (const key in plan) {
+
+    const eintrag = plan[key];
+
+    const trenner = key.lastIndexOf("_");
+    const fahrerName = key.slice(0, trenner);
+    const planDatum = key.slice(trenner + 1);
+
+    if (
+        planDatum === datum &&
+        fahrerName !== aktuellerFahrer &&
+        eintrag.art === "Dienst" &&
+        eintrag.dienst === dienst &&
+        !findeFehlzeit(fahrerName, datum)
+    ) {
+        return fahrerName;
+    }
+}
     const wochentag = [
         "Sonntag", "Montag", "Dienstag",
         "Mittwoch", "Donnerstag",
@@ -247,18 +290,14 @@ function findeDienstKonflikt(dienst, datum, aktuellerFahrer) {
             continue;
         }
 
-        const eintrag = plan[getKey(fahrer.name, datum)];
+const eintrag = plan[getKey(fahrer.name, datum)];
 
-        if (eintrag) {
-
-            if (
-                eintrag.art === "Dienst" &&
-                eintrag.dienst === dienst
-            ) {
-                return fahrer.name;
-            }
-
-        } else {
+if (
+    !eintrag &&
+    !oesterreichischerFeiertag(
+        new Date(datum + "T00:00:00")
+    )
+) {
 
             const matrix = wochenmatrix.find(
                 w =>
@@ -2138,19 +2177,17 @@ if (fahrzeugKonflikt) {
             aktuellerFahrer
         );
 
-        if (konflikt) {
+if (konflikt) {
 
-            zeigeKonflikt(
-                "Dienst bereits verplant",
-                "Dieser Dienst ist bereits bei " +
-                konflikt +
-                " eingeteilt.",
-                "Trotzdem fortfahren",
-                bestaetigen
-            );
+    zeigeMeldung(
+        "❌ Dienst " + dienst +
+        " ist am " + aktuellesDatum +
+        " bereits bei " + konflikt +
+        " eingeteilt. Doppelzuweisung nicht erlaubt."
+    );
 
-            return;
-        }
+    return;
+}
     }
 
     bestaetigen();
@@ -2714,6 +2751,21 @@ if (
         );
         return;
     }
+    const dienstKonflikt = findeDienstKonflikt(
+    daten.dienst,
+    datum,
+    fahrer
+);
+
+if (dienstKonflikt) {
+    zeigeMeldung(
+        "❌ Dienst " + daten.dienst +
+        " ist am " + datum +
+        " bereits bei " + dienstKonflikt +
+        " eingeteilt. Doppelzuweisung nicht erlaubt."
+    );
+    return;
+}
 const key = getKey(fahrer, datum);
 
 const planEintrag = plan[key];
