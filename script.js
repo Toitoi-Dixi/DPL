@@ -3446,8 +3446,10 @@ const datum =
                 ];
 const matrixZellenEintrag = daten;
 const matrixKonfliktPruefen =
-    !matrixZellenEintrag ||
-    matrixZellenEintrag.art === "Leer";
+    !matrixZellenEintrag &&
+    !findeFehlzeit(fahrer.name, datum) &&
+    !oesterreichischerFeiertag(tag);
+
             const matrixWochentag = [
     "Sonntag", "Montag", "Dienstag",
     "Mittwoch", "Donnerstag",
