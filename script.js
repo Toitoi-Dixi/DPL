@@ -1733,12 +1733,39 @@ if (sperrFehler || hatSperre !== true) {
                 }
 
             } else {
+const wochentag = [
+    "Sonntag", "Montag", "Dienstag",
+    "Mittwoch", "Donnerstag",
+    "Freitag", "Samstag"
+][new Date(aktuellesDatum + "T00:00:00").getDay()];
 
+const matrixEintrag = wochenmatrix.find(m =>
+    m.fahrer === aktuellerFahrer &&
+    m.wochentag === wochentag
+);
+
+const istFeiertag = !!oesterreichischerFeiertag(
+    new Date(aktuellesDatum + "T00:00:00")
+);
+
+const matrixDienstVerfuegbar =
+    !istFeiertag &&
+    !!matrixEintrag?.dienst &&
+    !findeDienstKonflikt(
+        matrixEintrag.dienst,
+        aktuellesDatum,
+        aktuellerFahrer
+    );
+
+const entfernterDienst =
+    eintrag?.dienst ||
+    (matrixDienstVerfuegbar ? matrixEintrag.dienst : "") ||
+    "";
 const daten = {
     fahrer: aktuellerFahrer,
     datum: aktuellesDatum,
     art: "Leer",
-    dienst: eintrag?.dienst || "",
+   dienst: entfernterDienst,
     fahrzeug: ""
 };
 
