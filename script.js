@@ -11,7 +11,7 @@ const supabaseClient =
     );
 supabaseClient.auth.onAuthStateChange((event, session) => {
 
-    console.log("Supabase Auth-Ereignis:", event);
+  
 
     if (!aktuelleBenutzerId) {
         return;
