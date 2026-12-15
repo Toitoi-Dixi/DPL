@@ -4187,6 +4187,9 @@ data.filter(dienst =>
     istDienstAktiv(
         dienst.bezeichnung,
         aktuellesDatum
+    ) &&
+    !offene.some(eintrag =>
+        eintrag.dienst === dienst.bezeichnung
     )
 ).forEach(dienst => {
 
