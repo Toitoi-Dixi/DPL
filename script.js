@@ -9,8 +9,44 @@ const supabaseClient =
         supabaseUrl,
         supabaseKey
     );
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    console.log("Supabase Auth-Ereignis:", event);
+});
 let aktuelleBenutzerRolle = null;
 let aktuelleBenutzerStandorte = [];
+let aktuelleBenutzerId = null;
+async function pruefeBenutzerSitzung() {
+
+    const { data, error } =
+        await supabaseClient.auth.getUser();
+
+    const user = data?.user;
+
+    if (
+        error ||
+        !user ||
+        !aktuelleBenutzerId ||
+        user.id !== aktuelleBenutzerId
+    ) {
+        aktuelleBenutzerId = null;
+        aktuelleBenutzerRolle = null;
+        aktuelleBenutzerStandorte = [];
+
+        document.getElementById("dienstplanBereich")
+            .style.display = "none";
+
+        document.getElementById("loginBereich")
+            .style.display = "block";
+
+        zeigeMeldung(
+            "⚠️ Benutzeranmeldung hat sich geändert. Bitte neu anmelden."
+        );
+
+        return false;
+    }
+
+    return true;
+}
 async function benutzerAnmelden() {
     const email = document.getElementById("loginEmail").value.trim();
     const passwort = document.getElementById("loginPasswort").value;
@@ -28,8 +64,7 @@ async function benutzerAnmelden() {
 
     document.getElementById("loginFehler").textContent = "";
     
- document.getElementById("loginBereich").style.display = "none";
-document.getElementById("dienstplanBereich").style.display = "block";
+
 const { data: { user } } = await supabaseClient.auth.getUser();
 
 const { data: rollenDaten, error: rollenFehler } = await supabaseClient
@@ -48,7 +83,7 @@ if (rollenFehler || !rollenDaten) {
 aktuelleBenutzerRolle = rollenDaten.rolle;
    aktuelleBenutzerStandorte =
     rollenDaten.standort || [];
- 
+ aktuelleBenutzerId = user.id;
 document.getElementById("btnFuhrpark").style.display =
     (aktuelleBenutzerRolle === "fuhrpark" ||
      aktuelleBenutzerRolle === "admin")
@@ -59,6 +94,8 @@ document.getElementById("btnAdmin").style.display =
     aktuelleBenutzerRolle === "admin"
         ? "block"
         : "none";
+     document.getElementById("loginBereich").style.display = "none";
+document.getElementById("dienstplanBereich").style.display = "block";
 await initialisiereDienstplan();
 
 }
