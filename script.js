@@ -2812,47 +2812,12 @@ if (planEintrag) {
         : (matrixEintrag?.dienst || "");
 }
 console.log("Bestehender Dienst:", bestehenderDienst);
-  if (istAbwesend && !istFrei) {
-
-    const { data: sperreErhalten, error: sperrFehler } =
-        await supabaseClient.rpc("dpl_zelle_sperren", {
-            p_fahrer: fahrer,
-            p_datum: datum
-        });
-
-    if (sperrFehler || sperreErhalten !== true) {
-        zeigeMeldung(
-            "🔒 Diese Zelle wird bereits bearbeitet"
-        );
-        return;
-    }
-           dragDropDaten = {
-        fahrer: fahrer,
-        datum: datum,
-        dienst: daten.dienst,
-        fehlzeit_id: aktuelleFehlzeit?.id || null,
-        plan_id: planEintrag?.id || null,
-        plan_updated_at: planEintrag?.updated_at || null,
-        matrix_updated_at: matrixEintrag?.updated_at || null
-    };
-
-    starteSperrVerlaengerung(fahrer, datum);
-
-    zeigeKonflikt(
-        "Bestehende Einteilung",
-        "Der Fahrer hat bereits " +
-        (istAbwesend ? aktuelleFehlzeit.art : "Frei") +
-        ". Möchtest du die Zuweisung prüfen?",
-        "Weiter",
-        function () {
-            zeigeMeldung(
-                "Zuweisung bei Frei oder Abwesenheit wird vorbereitet"
-            );
-        }
+if (istAbwesend && !istFrei) {
+    zeigeMeldung(
+        "⚠️ Bitte die Abwesenheit über den Aktuell Abwesend - Button entfernen."
     );
-
     return;
-}  
+}
  if (bestehenderDienst && !istFrei) {
 const { data: sperreErhalten, error: sperrFehler } =
     await supabaseClient.rpc("dpl_zelle_sperren", {
