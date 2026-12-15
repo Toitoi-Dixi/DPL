@@ -1357,10 +1357,10 @@ urspruenglicherPlanStand = {
     document.getElementById("fahrzeugInput").value =
         plan[k].fahrzeug || "";
 
-document.getElementById(
-    "artInput"
-).value =
-    plan[k].art || "Dienst";
+document.getElementById("artInput").value =
+    plan[k].art === "Frei"
+        ? "Frei"
+        : "Dienst";
 
 artGeaendert();
     document.getElementById(
@@ -2094,7 +2094,12 @@ async function speichernZelle() {
 
     const art =
         document.getElementById("artInput").value;
-
+if (art !== "Dienst" && art !== "Frei") {
+    zeigeMeldung(
+        "❌ Ungültige Einteilungsart. Bitte Dienst oder Frei auswählen."
+    );
+    return;
+}
     const dienst =
         document.getElementById("dienstInput").value;
 
