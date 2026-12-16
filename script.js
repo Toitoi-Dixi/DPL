@@ -431,7 +431,7 @@ function zeigeMeldung(text) {
         meldung.style.display =
             "none";
 
-    }, 3000);
+    }, 6000);
 }
 function toggleAdmin() {
     if (aktuelleBenutzerRolle !== "admin") {
@@ -2024,11 +2024,26 @@ if (
         }
     );
 
-    if (error) {
-        console.error(error);
-        zeigeMeldung("❌ Dienstwechsel konnte nicht gespeichert werden");
-        return;
+if (error) {
+    console.error(error);
+
+    if (
+        error.code === "23505" &&
+        error.message?.includes(
+            "dpl_planung_datum_dienst_unique"
+        )
+    ) {
+        zeigeMeldung(
+            "❌ ACHTUNG! Doppelzuweisung nicht möglich."
+        );
+    } else {
+        zeigeMeldung(
+            "❌ Dienstwechsel konnte nicht gespeichert werden"
+        );
     }
+
+    return;
+}
 
     await ladePlanung();
     await ladeGespeicherteOffeneDienste();
@@ -2068,17 +2083,26 @@ if (
     );
     return;
 }
-    if (ergebnis.error) {
+  if (ergebnis.error) {
+    console.error(ergebnis.error);
 
-        console.log(ergebnis.error);
-
+    if (
+        ergebnis.error.code === "23505" &&
+        ergebnis.error.message?.includes(
+            "dpl_planung_datum_dienst_unique"
+        )
+    ) {
+        zeigeMeldung(
+            "❌  ACHTUNG! Doppelzuweisung nicht möglich."
+        );
+    } else {
         zeigeMeldung(
             "❌ Fehler beim Speichern"
         );
-
-        return;
     }
 
+    return;
+}
     // Aktuelle Planung aus Supabase neu laden
     await ladePlanung();
 
