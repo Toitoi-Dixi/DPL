@@ -1170,6 +1170,9 @@ document.getElementById(
 ========================== */
 let sperrIntervall = null;
 let teilungSperren = [];
+let verschiebeSperren = [];
+let verschiebeSperrIntervall = null;
+let verschiebeSperrenGueltig = false;
 let teilungBestaetigungOffen = false;
 let kontextEntfernenAktiv = false;
 let zusatzdienstAufhebenSperre = null;
@@ -1230,6 +1233,120 @@ function starteTeilungSperrVerlaengerung() {
             }
         }
     }, 120000);
+}
+function starteVerschiebeSperrVerlaengerung() {
+
+    if (verschiebeSperrIntervall !== null) {
+        clearInterval(verschiebeSperrIntervall);
+    }
+
+    verschiebeSperrIntervall = setInterval(async function () {
+
+        if (!verschiebeSperrenGueltig) {
+            clearInterval(verschiebeSperrIntervall);
+            verschiebeSperrIntervall = null;
+            return;
+        }
+
+        for (const sperre of verschiebeSperren) {
+
+            const { data, error } = await supabaseClient.rpc(
+                "dpl_zelle_sperren",
+                {
+                    p_fahrer: sperre.fahrer,
+                    p_datum: sperre.datum
+                }
+            );
+
+            if (error || data !== true) {
+                verschiebeSperrenGueltig = false;
+
+                clearInterval(verschiebeSperrIntervall);
+                verschiebeSperrIntervall = null;
+
+                zeigeMeldung(
+                    "⚠️ Fehler! Bitte Vorgang abbrechen."
+                );
+
+                break;
+            }
+        }
+
+    }, 120000);
+}
+async function verschiebeSperrenSetzen(fahrer1, fahrer2, datum) {
+    if (verschiebeSperren.length > 0) {
+        zeigeMeldung(
+            "⚠️ Bitte zuerst die laufende Dienstverschiebung abschließen."
+        );
+        return false;
+    }
+    if (!fahrer1 || !fahrer2 || fahrer1 === fahrer2 || !datum) {
+        return false;
+    }
+
+    const zellen = [
+        { fahrer: fahrer1, datum },
+        { fahrer: fahrer2, datum }
+    ].sort((a, b) => a.fahrer.localeCompare(b.fahrer));
+
+    verschiebeSperrenGueltig = false;
+
+    for (const zelle of zellen) {
+
+        const { data, error } = await supabaseClient.rpc(
+            "dpl_zelle_sperren",
+            {
+                p_fahrer: zelle.fahrer,
+                p_datum: zelle.datum
+            }
+        );
+
+        if (error || data !== true) {
+            await verschiebeSperrenFreigeben();
+
+            zeigeMeldung(
+                "🔒 Mindestens eine Fahrerzelle ist gesperrt"
+            );
+
+            return false;
+        }
+
+        verschiebeSperren.push(zelle);
+    }
+
+    verschiebeSperrenGueltig = true;
+starteVerschiebeSperrVerlaengerung();
+    return true;
+}
+async function verschiebeSperrenFreigeben() {
+
+    verschiebeSperrenGueltig = false;
+
+    if (verschiebeSperrIntervall !== null) {
+        clearInterval(verschiebeSperrIntervall);
+        verschiebeSperrIntervall = null;
+    }
+
+    const sperren = [...verschiebeSperren];
+    verschiebeSperren = [];
+
+    for (const sperre of sperren) {
+        const { error } = await supabaseClient.rpc(
+            "dpl_zelle_freigeben",
+            {
+                p_fahrer: sperre.fahrer,
+                p_datum: sperre.datum
+            }
+        );
+
+        if (error) {
+            console.error(
+                "Dienstverschiebung: Sperre konnte nicht freigegeben werden",
+                error
+            );
+        }
+    }
 }
 async function teilungSperrenFreigeben() {
 
