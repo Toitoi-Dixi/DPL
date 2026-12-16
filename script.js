@@ -2926,7 +2926,12 @@ if (
         return;
     }
     if (daten.typ === "dienstverschiebung") {
-
+if (daten.quellfahrer === fahrer) {
+    zeigeMeldung(
+        "⚠️ Der Dienst ist diesem Fahrer bereits zugewiesen."
+    );
+    return;
+}
         console.log("Dienstverschiebung erkannt:", {
             von: daten.quellfahrer,
             nach: fahrer,
