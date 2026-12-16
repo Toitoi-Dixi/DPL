@@ -2932,6 +2932,17 @@ if (daten.quellfahrer === fahrer) {
     );
     return;
 }
+        const sperrenErfolgreich = await verschiebeSperrenSetzen(
+    daten.quellfahrer,
+    fahrer,
+    datum
+);
+
+if (!sperrenErfolgreich) {
+    return;
+}
+
+await verschiebeSperrenFreigeben();
         console.log("Dienstverschiebung erkannt:", {
             von: daten.quellfahrer,
             nach: fahrer,
