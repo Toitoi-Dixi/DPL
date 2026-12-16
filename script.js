@@ -2863,6 +2863,25 @@ zielSpalte.appendChild(element);
 
 }
 let dragDropDaten = null;
+function dienstVerschiebenStarten(event, quellfahrer, datum, dienst) {
+
+    if (!quellfahrer || !datum || !dienst) {
+        event.preventDefault();
+        return;
+    }
+
+    event.dataTransfer.setData(
+        "text/plain",
+        JSON.stringify({
+            typ: "dienstverschiebung",
+            quellfahrer: quellfahrer,
+            datum: datum,
+            dienst: dienst
+        })
+    );
+
+    event.dataTransfer.effectAllowed = "move";
+}
 async function dienstAblegen(event, fahrer, datum) {
 
     event.preventDefault();
@@ -2900,13 +2919,28 @@ if (
     if (!daten.dienst || !daten.datum) {
         return;
     }
-
-    if (daten.datum !== datum) {
+        if (daten.datum !== datum) {
         zeigeMeldung(
             "Dienst gehört zu einem anderen Datum"
         );
         return;
     }
+    if (daten.typ === "dienstverschiebung") {
+
+        console.log("Dienstverschiebung erkannt:", {
+            von: daten.quellfahrer,
+            nach: fahrer,
+            datum: datum,
+            dienst: daten.dienst
+        });
+
+        zeigeMeldung(
+            "Dienstverschiebung erkannt. Speichern noch nicht aktiviert."
+        );
+
+        return;
+    }
+
     const dienstKonflikt = findeDienstKonflikt(
     daten.dienst,
     datum,
@@ -3813,7 +3847,11 @@ const teilung = aktiveDienstteilungen.find(t =>
     (t.fahrer1 === fahrer.name ||
      t.fahrer2 === fahrer.name)
 );
-
+const dienstVerschiebbar =
+    daten.art === "Dienst" &&
+    !!daten.dienst &&
+    !abwesenheit &&
+    !teilung;
 if (teilung) {
     const istReserveTeilung = dienste.some(d =>
     d.bezeichnung === teilung.dienst &&
@@ -3903,7 +3941,14 @@ datum +
     datum +
     "')\">" +
 
-              "<div class='dienst' style='position:relative;'>" +
+"<div class='dienst' " +
+"draggable='" + (dienstVerschiebbar ? "true" : "false") + "' " +
+"ondragstart=\"dienstVerschiebenStarten(event, '" +
+fahrer.name + "', '" +
+datum + "', '" +
+(daten.dienst || "") +
+"')\" " +
+"style='position:relative;'>" +
 text1 +
 (infoSymbol
     ? "<span style='position:absolute; top:0; right:2px;'>" +
