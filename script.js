@@ -2168,7 +2168,7 @@ if (error) {
     await schliessenModal();
     ladePlan();
 
-    zeigeMeldung("✅ Dienstwechsel gespeichert");
+    zeigeMeldung("✅ Dienst gespeichert");
     return;
 }
     let ergebnis;
