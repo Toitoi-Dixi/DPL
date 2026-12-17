@@ -3959,11 +3959,12 @@ datum +
 
 "<div class='dienst' " +
 "draggable='" + (dienstVerschiebbar ? "true" : "false") + "' " +
-"ondragstart=\"dienstVerschiebenStarten(event, '" +
-fahrer.name + "', '" +
-datum + "', '" +
-(daten.dienst || "") +
-"')\" " +
+"ondragstart=\"dienstVerschiebenStarten(event, " +
+JSON.stringify(fahrer.name).replace(/"/g, "&quot;") + ", " +
+JSON.stringify(datum).replace(/"/g, "&quot;") + ", " +
+JSON.stringify(daten.dienst || "").replace(/"/g, "&quot;") +
+")\" " +
+
 "style='position:relative;'>" +
 text1 +
 (infoSymbol
