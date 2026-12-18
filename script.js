@@ -5072,7 +5072,10 @@ async function abschlusspruefungStarten() {
 
             gruppen[eintrag.datum].push(eintrag.dienst);
         }
-
+const datumFormatieren = datum => {
+    const [jahr, monat, tag] = datum.split("-");
+    return `${tag}.${monat}.${jahr}`;
+};
    let html = `
     <div style="
         display:flex;
@@ -5094,7 +5097,7 @@ async function abschlusspruefungStarten() {
             font-weight:600;
             color:#245c46;
         ">
-            ${htmlSicher(von)} bis ${htmlSicher(bis)}
+           ${datumFormatieren(von)} bis ${datumFormatieren(bis)}
         </span>
     </div>
 `;
@@ -5122,13 +5125,14 @@ async function abschlusspruefungStarten() {
           html += `
     <div style="
         margin-top:6px;
+        font-size:16px;
         padding:8px 12px;
         background:#e8f5e9;
         border-left:4px solid #4caf50;
         border-radius:5px;
     ">
         <div style="
-            font-size:14px;
+            font-size:17px;
             font-weight:700;
             color:#245c46;
             margin-bottom:4px;
@@ -5136,14 +5140,14 @@ async function abschlusspruefungStarten() {
             ${htmlSicher(datumText)}
         </div>
 
-        <div style="font-size:13px;">
+        <div style="font-size:16px;">
             <b>Offene Dienste:</b>
         </div>
 
         <ul style="
             margin:4px 0 2px;
             padding-left:22px;
-            font-size:13px;
+            font-size:16px;
         ">
 `;
 
