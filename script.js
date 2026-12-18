@@ -3292,6 +3292,14 @@ if (sperrIntervall !== null) {
 }
   
 async function dragDropErsetzen() {
+if (dienstVerschiebeDaten) {
+    zeigeMeldung(
+        "Dienst ersetzen bei Verschiebung wird vorbereitet."
+    );
+
+    await dragDropAbbrechen();
+    return;
+}
     if (!dragDropDaten) {
         return;
     }
