@@ -119,7 +119,7 @@
     type="button"
     onclick="meineLetzteAktionAnzeigen()">
 
-    ↩️ Meine letzte Aktion
+    ↩️ Meine letzten 10 Aktionen
 
 </button>
 
@@ -632,9 +632,16 @@ Schließen
 
     <div class="modal">
 
-        <h2>📋 Meine letzte Aktion</h2>
+        <h2>📋 Meine letzten 10 Aktionen</h2>
 
-        <div id="letzteAktionText"></div>
+       <div id="letzteAktionText"
+     style="
+         max-height: 400px;
+         overflow-y: auto;
+         text-align: left;
+         padding: 10px;
+     ">
+</div>
 
         <div class="modalButtons">
             <button type="button"
