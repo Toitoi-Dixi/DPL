@@ -405,6 +405,45 @@ th {
     border-radius: 4px;
 
 }
+/* Abschlussprüfung in der oberen Bedienleiste */
+
+.abschlusspruefungFilter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 20px;
+    flex-wrap: wrap;
+}
+
+.abschlusspruefungFilter label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2f4f4f;
+}
+
+.abschlusspruefungFilter input[type="date"] {
+    height: 34px;
+    width: 135px;
+    padding: 4px 6px;
+    border: 1px solid #aabfc5;
+    border-radius: 4px;
+    background-color: #ffffff;
+}
+
+.abschlusspruefungFilter button {
+    height: 34px;
+    padding: 0 16px;
+    background-color: #168b82;
+    color: white;
+    font-weight: 700;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.abschlusspruefungFilter button:hover {
+    background-color: #116e67;
+}
 /* Drag & Drop Auswahlfenster */
 
 #dragDropOverlay .modal {
