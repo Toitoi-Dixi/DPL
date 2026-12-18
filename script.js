@@ -5003,6 +5003,9 @@ function abschlusspruefungSchliessen() {
     document.getElementById("abschlusspruefungOverlay")
         .style.display = "none";
 }
+function abschlusspruefungPdfSpeichern() {
+    abschlusspruefungDrucken();
+}
 function abschlusspruefungDrucken() {
 
     const ergebnis = document.getElementById(
