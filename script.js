@@ -5047,8 +5047,11 @@ async function abschlusspruefungStarten() {
     abschlusspruefungOeffnen();
 
     try {
-        const offeneDienste =
-            await abschlusspruefungOffeneDiensteLaden(von, bis);
+        const offeneDienste = offeneDiensteErmitteln()
+    .filter(eintrag =>
+        eintrag.datum >= von &&
+        eintrag.datum <= bis
+    );
 
         // HTML-Sonderzeichen absichern
         const htmlSicher = wert =>
