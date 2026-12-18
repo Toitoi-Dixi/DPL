@@ -2982,25 +2982,24 @@ if (zielPlan) {
 )) {
     zielDienst = zielMatrix?.dienst || "";
 }       
- if (zielDienst) {
+if (zielDienst) {
 
-    console.log("Belegte Zielzelle erkannt:", {
-        quellfahrer: daten.quellfahrer,
-        zielfahrer: fahrer,
-        datum: datum,
-        bisherigerDienst: zielDienst,
-        neuerDienst: daten.dienst
-    });
+    dienstVerschiebeDaten.bisherigerDienst = zielDienst;
 
-    zeigeMeldung(
-        "Belegte Zielzelle erkannt. Optionsfenster wird vorbereitet."
-    );
+    document.getElementById("dragDropInfo").textContent =
+        "Von: " + daten.quellfahrer +
+        " | Zu: " + fahrer +
+        " | Bisher: " + zielDienst +
+        " | Neu: " + daten.dienst;
 
-    await verschiebeSperrenFreigeben();
-    dienstVerschiebeDaten = null;
+    document.getElementById("dragDropFahrzeugBereich")
+        .style.display = "none";
+
+    document.getElementById("dragDropOverlay")
+        .style.display = "flex";
 
     return;
-}       
+}
 bestaetigeDplAenderung(
     daten.quellfahrer,
     datum,
@@ -3250,9 +3249,14 @@ if (sperrIntervall !== null) {
             );
         }
     }
-
     dragDropDaten = null;
+
+    if (dienstVerschiebeDaten) {
+        await verschiebeSperrenFreigeben();
+        dienstVerschiebeDaten = null;
+    }
 }
+  
 async function dragDropErsetzen() {
     if (!dragDropDaten) {
         return;
