@@ -2985,6 +2985,8 @@ if (zielPlan) {
 if (zielDienst) {
 
     dienstVerschiebeDaten.bisherigerDienst = zielDienst;
+    dienstVerschiebeDaten.zielPlanId =
+        zielPlan?.id || null;
 
     document.getElementById("dragDropInfo").textContent =
         "Von: " + daten.quellfahrer +
