@@ -5153,8 +5153,7 @@ function abschlusspruefungFahrerOhneFahrzeug(von, bis) {
     return ergebnisse;
 }
 function abschlusspruefungFahrerOhneDienst(von, bis) {
-const fahrerOhneFahrzeug =
-    abschlusspruefungFahrerOhneFahrzeug(von, bis);
+
     const ergebnisse = [];
 
     const standort =
@@ -5329,6 +5328,8 @@ const offeneDienste = offeneDiensteErmitteln()
                 .replace(/'/g, "&#39;");
 const fahrerOhneDienst =
     abschlusspruefungFahrerOhneDienst(von, bis);
+        const fahrerOhneFahrzeug =
+    abschlusspruefungFahrerOhneFahrzeug(von, bis);
         // Dienste nach Datum gruppieren
    // Ergebnisse gemeinsam nach Datum gruppieren
 const gruppen = {};
