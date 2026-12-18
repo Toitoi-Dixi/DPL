@@ -3422,6 +3422,15 @@ if (dienstVerschiebeDaten) {
     );
 }
 async function dragDropZusaetzlich() {
+        if (dienstVerschiebeDaten) {
+        await dragDropAbbrechen();
+
+        zeigeMeldung(
+            "ℹ️ Bitte den Dienst über die Zellenbearbeitung zusätzlich zuweisen."
+        );
+
+        return;
+    }
     if (!dragDropDaten) {
         zeigeMeldung("❌ Kein Dienst ausgewählt");
         return;
@@ -3474,6 +3483,15 @@ zeigeMeldung("✅ Zusatzdienst gespeichert");
     );
 }
 async function dragDropTeilen() {
+        if (dienstVerschiebeDaten) {
+        await dragDropAbbrechen();
+
+        zeigeMeldung(
+            "ℹ️ Bitte den Dienst über die Zellenbearbeitung teilen."
+        );
+
+        return;
+    }
     if (!dragDropDaten) {
         zeigeMeldung("Kein Dienst ausgewählt");
         return;
