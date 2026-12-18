@@ -5005,66 +5005,76 @@ async function meineLetzteAktionAnzeigen() {
     if (error) {
         console.error(error);
         zeigeMeldung(
-            "❌ Letzte Aktion konnte nicht geladen werden."
+            "❌ Aktionen konnten nicht geladen werden."
         );
         return;
     }
 
     if (!data || data.length === 0) {
         zeigeMeldung(
-            "ℹ️ Noch keine eigene Aktion vorhanden."
+            "ℹ️ Noch keine eigenen Aktionen vorhanden."
         );
         return;
     }
 
-    const eintrag = data[0];
+    const htmlSicher = wert => {
+        return String(wert ?? "-")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    };
 
- const zeitpunkt = new Date(eintrag.zeitpunkt)
-    .toLocaleString("de-AT", {
-        dateStyle: "short",
-        timeStyle: "short",
-        timeZone: "Europe/Vienna"
+    const eintraege = data.map(eintrag => {
+
+        const zeitpunkt = new Date(eintrag.zeitpunkt)
+            .toLocaleString("de-AT", {
+                dateStyle: "short",
+                timeStyle: "short",
+                timeZone: "Europe/Vienna"
+            });
+
+        const vorher = eintrag.alter_wert || {};
+        const nachher = eintrag.neuer_wert || {};
+
+        const dienstName =
+            nachher.dienst || vorher.dienst || "";
+
+        let aktionText = "Planung geändert";
+
+        if (nachher.art === "Leer") {
+            aktionText = dienstName
+                ? 'Dienst "' + dienstName + '" entfernt'
+                : "Eintrag entfernt";
+        }
+        else if (nachher.art === "Dienst") {
+            aktionText = dienstName
+                ? 'Dienst "' + dienstName + '" zugewiesen'
+                : "Dienst zugewiesen";
+        }
+        else if (nachher.art === "Frei") {
+            aktionText = "Frei eingetragen";
+        }
+
+        return `
+            <div style="
+                padding: 10px 0;
+                border-bottom: 1px solid #ddd;
+            ">
+                <b>${htmlSicher(zeitpunkt)}</b><br>
+                Fahrer: ${htmlSicher(eintrag.fahrer)}<br>
+                Datum: ${htmlSicher(eintrag.plan_datum)}<br>
+                ${htmlSicher(aktionText)}
+            </div>
+        `;
     });
 
-const vorher = eintrag.alter_wert || {};
-const nachher = eintrag.neuer_wert || {};
-const htmlSicher = wert => {
-    return String(wert ?? "-")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-};
-const dienstName =
-    nachher.dienst || vorher.dienst || "";
+    document.getElementById("letzteAktionText").innerHTML =
+        eintraege.join("");
 
-let aktionText = "Planung geändert";
-
-if (nachher.art === "Leer") {
-    aktionText = dienstName
-        ? 'Dienst "' + dienstName + '" entfernt'
-        : "Eintrag entfernt";
-}
-else if (nachher.art === "Dienst") {
-    aktionText = dienstName
-        ? 'Dienst "' + dienstName + '" zugewiesen'
-        : "Dienst zugewiesen";
-}
-else if (nachher.art === "Frei") {
-    aktionText = "Frei eingetragen";
-}
-
-const text =
-    "<b>Zeitpunkt:</b> " + htmlSicher(zeitpunkt) + "<br>" +
-    "<b>Fahrer:</b> " + htmlSicher(eintrag.fahrer) + "<br>" +
-    "<b>Datum:</b> " + htmlSicher(eintrag.plan_datum) + "<br>" +
-    "<b>Aktion:</b> " + htmlSicher(aktionText);
-
-document.getElementById("letzteAktionText").innerHTML = text;
-
-document.getElementById("letzteAktionOverlay")
-    .style.display = "flex";
+    document.getElementById("letzteAktionOverlay")
+        .style.display = "flex";
 }
 function matrixVerwaltungSchliessen() {
     document.getElementById("matrixVerwaltungOverlay")
