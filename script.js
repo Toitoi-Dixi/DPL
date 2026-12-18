@@ -3824,7 +3824,7 @@ else if (planEintrag?.art === "Leer") {
     daten = {
         art: "",
         dienst: "",
-        fahrzeug: ""
+        fahrzeug: planEintrag.fahrzeug || ""
     };
 
 }
