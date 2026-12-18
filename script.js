@@ -5003,15 +5003,32 @@ function abschlusspruefungSchliessen() {
     document.getElementById("abschlusspruefungOverlay")
         .style.display = "none";
 }
-function abschlusspruefungStarten() {
+async function abschlusspruefungOffeneDiensteLaden(von, bis) {
+
+    const { data, error } = await supabaseClient
+        .from("Offene_Dienste")
+        .select("datum, dienst")
+        .gte("datum", von)
+        .lte("datum", bis)
+        .order("datum", { ascending: true })
+        .order("dienst", { ascending: true });
+
+    if (error) {
+        console.error(error);
+        throw new Error(
+            "Offene Dienste konnten nicht geladen werden."
+        );
+    }
+
+    return data || [];
+}
+async function abschlusspruefungStarten() {
 
     const von = document.getElementById("pruefungVon").value;
     const bis = document.getElementById("pruefungBis").value;
 
     if (!von || !bis) {
-        zeigeMeldung(
-            "Bitte beide Datumsfelder ausfüllen."
-        );
+        zeigeMeldung("Bitte beide Datumsfelder ausfüllen.");
         return;
     }
 
@@ -5026,11 +5043,98 @@ function abschlusspruefungStarten() {
         "abschlusspruefungErgebnis"
     );
 
-    ergebnis.textContent =
-        "Prüfzeitraum: " + von + " bis " + bis +
-        "\nDie eigentliche Prüfung wird noch ergänzt.";
-
+    ergebnis.textContent = "Offene Dienste werden geladen ...";
     abschlusspruefungOeffnen();
+
+    try {
+        const offeneDienste =
+            await abschlusspruefungOffeneDiensteLaden(von, bis);
+
+        // HTML-Sonderzeichen absichern
+        const htmlSicher = wert =>
+            String(wert ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+
+        // Dienste nach Datum gruppieren
+        const gruppen = {};
+
+        for (const eintrag of offeneDienste) {
+            if (!gruppen[eintrag.datum]) {
+                gruppen[eintrag.datum] = [];
+            }
+
+            gruppen[eintrag.datum].push(eintrag.dienst);
+        }
+
+        let html = `
+            <h3>Abschlussprüfung</h3>
+            <p>
+                Zeitraum:
+                ${htmlSicher(von)} bis ${htmlSicher(bis)}
+            </p>
+        `;
+
+        const tage = Object.keys(gruppen).sort();
+
+        if (tage.length === 0) {
+            html += `
+                <p style="color:green;">
+                    Keine offenen Dienste im gewählten Zeitraum.
+                </p>
+            `;
+        } else {
+            for (const datum of tage) {
+
+                const datumText = new Date(
+                    datum + "T12:00:00"
+                ).toLocaleDateString("de-AT", {
+                    weekday: "long",
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric"
+                });
+
+                html += `
+                    <div style="
+                        margin-top:18px;
+                        padding:12px;
+                        background:#f1f6f8;
+                        border-radius:6px;
+                    ">
+                        <h3>${htmlSicher(datumText)}</h3>
+                        <b>Offene Dienste:</b>
+                        <ul>
+                `;
+
+                for (const dienst of gruppen[datum]) {
+                    html += `
+                        <li>${htmlSicher(dienst)}</li>
+                    `;
+                }
+
+                html += `
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+
+        ergebnis.innerHTML = html;
+
+    } catch (error) {
+        console.error(error);
+
+        ergebnis.textContent =
+            "Die offenen Dienste konnten nicht geladen werden.";
+
+        zeigeMeldung(
+            "❌ Fehler bei der Abschlussprüfung."
+        );
+    }
 }
 function letzteAktionSchliessen() {
     document.getElementById("letzteAktionOverlay")
