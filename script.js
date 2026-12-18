@@ -4992,6 +4992,46 @@ async () => {
 
 );
 }
+// Abschlussprüfung: Ergebnisfenster öffnen
+function abschlusspruefungOeffnen() {
+    document.getElementById("abschlusspruefungOverlay")
+        .style.display = "flex";
+}
+
+// Abschlussprüfung: Ergebnisfenster schließen
+function abschlusspruefungSchliessen() {
+    document.getElementById("abschlusspruefungOverlay")
+        .style.display = "none";
+}
+function abschlusspruefungStarten() {
+
+    const von = document.getElementById("pruefungVon").value;
+    const bis = document.getElementById("pruefungBis").value;
+
+    if (!von || !bis) {
+        zeigeMeldung(
+            "Bitte beide Datumsfelder ausfüllen."
+        );
+        return;
+    }
+
+    if (von > bis) {
+        zeigeMeldung(
+            "Das Von-Datum darf nicht nach dem Bis-Datum liegen."
+        );
+        return;
+    }
+
+    const ergebnis = document.getElementById(
+        "abschlusspruefungErgebnis"
+    );
+
+    ergebnis.textContent =
+        "Prüfzeitraum: " + von + " bis " + bis +
+        "\nDie eigentliche Prüfung wird noch ergänzt.";
+
+    abschlusspruefungOeffnen();
+}
 function letzteAktionSchliessen() {
     document.getElementById("letzteAktionOverlay")
         .style.display = "none";
