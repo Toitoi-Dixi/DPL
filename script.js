@@ -5074,7 +5074,7 @@ async function abschlusspruefungStarten() {
         }
 
         let html = `
-            <h3>Abschlussprüfung</h3>
+            <h3>Ergebnis</h3>
             <p>
                 Zeitraum:
                 ${htmlSicher(von)} bis ${htmlSicher(bis)}
