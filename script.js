@@ -3308,14 +3308,44 @@ if (dienstVerschiebeDaten) {
         "Ersetzen bei " + daten.zielfahrer +
         " | Bisher: " + daten.bisherigerDienst,
         async function () {
-            try {
-                zeigeMeldung(
-                    "Dienst ersetzen bestätigt. Speichern noch nicht aktiviert."
-                );
-            } finally {
-                await verschiebeSperrenFreigeben();
-                dienstVerschiebeDaten = null;
-            }
+     try {
+    const { error } = await supabaseClient.rpc(
+        "dpl_dienst_verschieben",
+        {
+            p_quellfahrer: daten.quellfahrer,
+            p_zielfahrer: daten.zielfahrer,
+            p_datum: daten.datum,
+            p_dienst: daten.dienst,
+            p_ersetzen: true
+        }
+    );
+
+    if (error) {
+        console.error("Dienst ersetzen:", error);
+        zeigeMeldung(
+            "Dienst ersetzen noch nicht freigegeben."
+        );
+        return;
+    }
+
+    await ladePlanung();
+    await ladeGespeicherteOffeneDienste();
+    await ladeAktiveDienstteilungen();
+    await ladeAktiveZusatzdienste();
+
+    ladePlan();
+    offeneDiensteAnzeigen();
+
+    zeigeMeldung("✅ Dienst ersetzt");
+
+} catch (error) {
+    console.error(error);
+    zeigeMeldung("❌ Fehler beim Dienst ersetzen");
+
+} finally {
+    await verschiebeSperrenFreigeben();
+    dienstVerschiebeDaten = null;
+}
         }
     );
 
