@@ -989,5 +989,51 @@ Schließen
 
     <p id="loginFehler"></p>
 </div>
+    <!-- Ergebnisfenster Abschlussprüfung -->
+<div id="abschlusspruefungOverlay"
+     class="modalOverlay"
+     style="display:none;">
+
+    <div class="modal"
+         style="
+             width: 750px;
+             max-width: 95vw;
+             max-height: 90vh;
+             overflow: hidden;
+         ">
+
+        <h2>📋 Abschlussprüfung Dienstplan</h2>
+
+        <div id="abschlusspruefungErgebnis"
+             style="
+                 max-height: 60vh;
+                 overflow-y: auto;
+                 text-align: left;
+                 padding: 15px;
+             ">
+            Hier erscheinen die Prüfergebnisse.
+        </div>
+
+        <div class="modalButtons">
+
+            <button type="button"
+                    onclick="abschlusspruefungDrucken()">
+                Drucken
+            </button>
+
+            <button type="button"
+                    onclick="abschlusspruefungPdfSpeichern()">
+                Als PDF speichern
+            </button>
+
+            <button type="button"
+                    onclick="abschlusspruefungSchliessen()">
+                Schließen
+            </button>
+
+        </div>
+
+    </div>
+</div>
 </body>
 </html>
