@@ -613,9 +613,13 @@ konfliktCallback = null;
 if (teilungSperren.length > 0) {
     await teilungSperrenFreigeben();
 }
-    if (dragDropDaten) {
-        await dragDropAbbrechen();
-    }
+if (dragDropDaten) {
+    await dragDropAbbrechen();
+}
+
+if (verschiebeSperren.length > 0) {
+    await verschiebeSperrenFreigeben();
+}
 }
 /* ==========================
    FAHRER
@@ -2942,19 +2946,25 @@ if (!sperrenErfolgreich) {
     return;
 }
 
-await verschiebeSperrenFreigeben();
-        console.log("Dienstverschiebung erkannt:", {
-            von: daten.quellfahrer,
-            nach: fahrer,
-            datum: datum,
-            dienst: daten.dienst
-        });
+bestaetigeDplAenderung(
+    daten.quellfahrer,
+    datum,
+    "Dienst: " + daten.dienst,
+    "Verschieben zu: " + fahrer,
+    async function () {
 
-        zeigeMeldung(
-            "Dienstverschiebung erkannt. Speichern noch nicht aktiviert."
-        );
+        try {
+            zeigeMeldung(
+                "Dienstverschiebung bestätigt. Speichern noch nicht aktiviert."
+            );
+        } finally {
+            await verschiebeSperrenFreigeben();
+        }
 
-        return;
+    }
+);
+
+return;
     }
 
     const dienstKonflikt = findeDienstKonflikt(
