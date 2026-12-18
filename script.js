@@ -3295,11 +3295,30 @@ if (sperrIntervall !== null) {
   
 async function dragDropErsetzen() {
 if (dienstVerschiebeDaten) {
-    zeigeMeldung(
-        "Dienst ersetzen bei Verschiebung wird vorbereitet."
+
+    const daten = { ...dienstVerschiebeDaten };
+
+    document.getElementById("dragDropOverlay")
+        .style.display = "none";
+
+    bestaetigeDplAenderung(
+        daten.quellfahrer,
+        daten.datum,
+        "Dienst: " + daten.dienst,
+        "Ersetzen bei " + daten.zielfahrer +
+        " | Bisher: " + daten.bisherigerDienst,
+        async function () {
+            try {
+                zeigeMeldung(
+                    "Dienst ersetzen bestätigt. Speichern noch nicht aktiviert."
+                );
+            } finally {
+                await verschiebeSperrenFreigeben();
+                dienstVerschiebeDaten = null;
+            }
+        }
     );
 
-    await dragDropAbbrechen();
     return;
 }
     if (!dragDropDaten) {
