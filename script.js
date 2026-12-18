@@ -5073,20 +5073,27 @@ async function abschlusspruefungStarten() {
             gruppen[eintrag.datum].push(eintrag.dienst);
         }
 
-       let html = `
+   let html = `
     <div style="
         display:flex;
         align-items:center;
-        justify-content:space-between;
-        gap:12px;
+        justify-content:flex-start;
+        gap:20px;
         margin-bottom:10px;
         flex-wrap:wrap;
     ">
-        <b style="font-size:16px;color:#245c46;">
+        <b style="
+            font-size:18px;
+            color:#245c46;
+        ">
             Ergebnis
         </b>
 
-        <span style="font-size:13px;color:#245c46;">
+        <span style="
+            font-size:16px;
+            font-weight:600;
+            color:#245c46;
+        ">
             ${htmlSicher(von)} bis ${htmlSicher(bis)}
         </span>
     </div>
