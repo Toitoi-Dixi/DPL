@@ -5022,6 +5022,120 @@ async function abschlusspruefungOffeneDiensteLaden(von, bis) {
 
     return data || [];
 }
+function abschlusspruefungFahrerOhneDienst(von, bis) {
+
+    const ergebnisse = [];
+
+    const standort =
+        document.getElementById("standortFilter").value;
+
+    const start = new Date(von + "T00:00:00");
+    const ende = new Date(bis + "T00:00:00");
+
+    for (
+        let tag = new Date(start);
+        tag <= ende;
+        tag.setDate(tag.getDate() + 1)
+    ) {
+
+        const datum =
+            tag.getFullYear() + "-" +
+            String(tag.getMonth() + 1).padStart(2, "0") + "-" +
+            String(tag.getDate()).padStart(2, "0");
+
+        const wochentagNummer = tag.getDay();
+
+        // Samstag und Sonntag nicht prüfen
+        if (wochentagNummer === 0 || wochentagNummer === 6) {
+            continue;
+        }
+
+        // Feiertage nicht prüfen
+        if (oesterreichischerFeiertag(tag)) {
+            continue;
+        }
+
+        const wochentag = [
+            "Sonntag", "Montag", "Dienstag",
+            "Mittwoch", "Donnerstag",
+            "Freitag", "Samstag"
+        ][wochentagNummer];
+
+        for (const fahrer of fahrerStammdaten) {
+
+            // Standort berücksichtigen
+            if (
+                standort !== "Alle" &&
+                fahrer.standort !== standort
+            ) {
+                continue;
+            }
+
+            // Eingetragene Fehlzeiten ausschließen
+            if (findeFehlzeit(fahrer.name, datum)) {
+                continue;
+            }
+
+            const eintrag =
+                plan[getKey(fahrer.name, datum)];
+
+            // Frei und andere Abwesenheiten ausschließen
+            if (
+                eintrag?.art === "Frei" ||
+                istAbwesenheit(eintrag?.art)
+            ) {
+                continue;
+            }
+
+            // Regulären Dienst prüfen
+            let hatDienst = false;
+
+            if (eintrag) {
+                hatDienst =
+                    eintrag.art === "Dienst" &&
+                    !!eintrag.dienst;
+            } else {
+                const matrix = wochenmatrix.find(m =>
+                    m.fahrer === fahrer.name &&
+                    m.wochentag === wochentag
+                );
+
+                hatDienst = !!matrix?.dienst;
+            }
+
+            // Aktive Zusatzdienste berücksichtigen
+            if (!hatDienst) {
+                hatDienst = aktiveZusatzdienste.some(z =>
+                    z.fahrer === fahrer.name &&
+                    z.datum === datum &&
+                    z.status === "Aktiv"
+                );
+            }
+
+            // Aktive Dienstteilungen berücksichtigen
+            if (!hatDienst) {
+                hatDienst = aktiveDienstteilungen.some(t =>
+                    t.datum === datum &&
+                    t.status === "Aktiv" &&
+                    (
+                        t.fahrer1 === fahrer.name ||
+                        t.fahrer2 === fahrer.name
+                    )
+                );
+            }
+
+            // Nur Fahrer ohne Einteilung melden
+            if (!hatDienst) {
+                ergebnisse.push({
+                    datum: datum,
+                    fahrer: fahrer.name
+                });
+            }
+        }
+    }
+
+    return ergebnisse;
+}
 async function abschlusspruefungStarten() {
 
     const von = document.getElementById("pruefungVon").value;
@@ -5082,22 +5196,47 @@ const offeneDienste = offeneDiensteErmitteln()
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
-
+const fahrerOhneDienst =
+    abschlusspruefungFahrerOhneDienst(von, bis);
         // Dienste nach Datum gruppieren
-        const gruppen = {};
+   // Ergebnisse gemeinsam nach Datum gruppieren
+const gruppen = {};
 
-        for (const eintrag of offeneDienste) {
-            if (!gruppen[eintrag.datum]) {
-                gruppen[eintrag.datum] = [];
-            }
+function gruppeAnlegen(datum) {
+    if (!gruppen[datum]) {
+        gruppen[datum] = {
+            offeneDienste: [],
+            fahrerOhneDienst: []
+        };
+    }
+}
 
-            gruppen[eintrag.datum].push(eintrag.dienst);
-        }
+// Offene Dienste übernehmen
+for (const eintrag of offeneDienste) {
+    gruppeAnlegen(eintrag.datum);
+
+    gruppen[eintrag.datum].offeneDienste.push(
+        eintrag.dienst
+    );
+}
+
+// Fahrer ohne Dienst übernehmen
+for (const eintrag of fahrerOhneDienst) {
+    gruppeAnlegen(eintrag.datum);
+
+    gruppen[eintrag.datum].fahrerOhneDienst.push(
+        eintrag.fahrer
+    );
+}
+
+// Datum im österreichischen Format
 const datumFormatieren = datum => {
     const [jahr, monat, tag] = datum.split("-");
     return `${tag}.${monat}.${jahr}`;
 };
-   let html = `
+
+// Überschrift
+let html = `
     <div style="
         display:flex;
         align-items:center;
@@ -5118,74 +5257,102 @@ const datumFormatieren = datum => {
             font-weight:600;
             color:#245c46;
         ">
-           ${datumFormatieren(von)} bis ${datumFormatieren(bis)}
+            ${datumFormatieren(von)} bis ${datumFormatieren(bis)}
         </span>
     </div>
 `;
 
-        const tage = Object.keys(gruppen).sort();
+const tage = Object.keys(gruppen).sort();
 
-        if (tage.length === 0) {
-            html += `
-                <p style="color:green;">
-                    Keine offenen Dienste im gewählten Zeitraum.
-                </p>
-            `;
-        } else {
-            for (const datum of tage) {
+if (tage.length === 0) {
 
-                const datumText = new Date(
-                    datum + "T12:00:00"
-                ).toLocaleDateString("de-AT", {
-                    weekday: "long",
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric"
-                });
-
-          html += `
-    <div style="
-        margin-top:6px;
-        font-size:16px;
-        padding:8px 12px;
-        background:#e8f5e9;
-        border-left:4px solid #4caf50;
-        border-radius:5px;
-    ">
-        <div style="
-            font-size:17px;
-            font-weight:700;
+    html += `
+        <p style="
             color:#245c46;
-            margin-bottom:4px;
-        ">
-            ${htmlSicher(datumText)}
-        </div>
-
-        <div style="font-size:16px;">
-            <b>Offene Dienste:</b>
-        </div>
-
-        <ul style="
-            margin:4px 0 2px;
-            padding-left:22px;
             font-size:16px;
         ">
-`;
+            Keine Auffälligkeiten im gewählten Zeitraum.
+        </p>
+    `;
 
-                for (const dienst of gruppen[datum]) {
-                    html += `
-                        <li>${htmlSicher(dienst)}</li>
-                    `;
-                }
+} else {
 
+    for (const datum of tage) {
+
+        const datumText = new Date(
+            datum + "T12:00:00"
+        ).toLocaleDateString("de-AT", {
+            weekday: "long",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+        });
+
+        html += `
+            <div style="
+                margin-top:6px;
+                padding:8px 12px;
+                font-size:16px;
+                background:#e8f5e9;
+                border-left:4px solid #4caf50;
+                border-radius:5px;
+            ">
+
+                <div style="
+                    font-size:17px;
+                    font-weight:700;
+                    color:#245c46;
+                    margin-bottom:6px;
+                ">
+                    ${htmlSicher(datumText)}
+                </div>
+        `;
+
+        // Offene Dienste anzeigen
+        if (gruppen[datum].offeneDienste.length > 0) {
+
+            html += `
+                <b>Offene Dienste:</b>
+                <ul style="
+                    margin:4px 0 8px;
+                    padding-left:22px;
+                ">
+            `;
+
+            for (const dienst of gruppen[datum].offeneDienste) {
                 html += `
-                        </ul>
-                    </div>
+                    <li>${htmlSicher(dienst)}</li>
                 `;
             }
+
+            html += `</ul>`;
         }
 
-        ergebnis.innerHTML = html;
+        // Fahrer ohne Dienst anzeigen
+        if (gruppen[datum].fahrerOhneDienst.length > 0) {
+
+            html += `
+                <b>Fahrer ohne Dienst:</b>
+                <ul style="
+                    margin:4px 0 2px;
+                    padding-left:22px;
+                ">
+            `;
+
+            for (const fahrer of gruppen[datum].fahrerOhneDienst) {
+                html += `
+                    <li>${htmlSicher(fahrer)}</li>
+                `;
+            }
+
+            html += `</ul>`;
+        }
+
+        html += `</div>`;
+    }
+}
+
+ergebnis.innerHTML = html;
 
     } catch (error) {
         console.error(error);
