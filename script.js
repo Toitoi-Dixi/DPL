@@ -3007,14 +3007,48 @@ bestaetigeDplAenderung(
     "Verschieben zu: " + fahrer,
     async function () {
 
-        try {
-            zeigeMeldung(
-                "Dienstverschiebung bestätigt. Speichern noch nicht aktiviert."
-            );
-        } finally {
-            await verschiebeSperrenFreigeben();
+try {
+    const { error } = await supabaseClient.rpc(
+        "dpl_dienst_verschieben",
+        {
+            p_quellfahrer: daten.quellfahrer,
+            p_zielfahrer: fahrer,
+            p_datum: datum,
+            p_dienst: daten.dienst
         }
+    );
 
+    if (error) {
+        console.error(
+            "Dienstverschiebung:",
+            error
+        );
+
+        zeigeMeldung(
+            "Dienstverschiebung noch nicht freigegeben."
+        );
+
+        return;
+    }
+
+    await ladePlanung();
+    await ladeGespeicherteOffeneDienste();
+    await ladeAktiveDienstteilungen();
+    ladePlan();
+
+    zeigeMeldung("✅ Dienst verschoben");
+
+} catch (error) {
+    console.error(error);
+
+    zeigeMeldung(
+        "❌ Fehler bei der Dienstverschiebung"
+    );
+
+} finally {
+    await verschiebeSperrenFreigeben();
+    dienstVerschiebeDaten = null;
+}
     }
 );
 
