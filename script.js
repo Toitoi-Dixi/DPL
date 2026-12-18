@@ -3194,10 +3194,15 @@ if (fehlerLeer || sperreLeer !== true) {
 };
 
 starteSperrVerlaengerung(fahrer, datum);
-    const leerZellenDaten = {
+const leerZellenDaten = {
     fahrer: fahrer,
     datum: datum,
     dienst: daten.dienst,
+    fahrzeug: String(
+        planEintrag?.fahrzeug ||
+        matrixEintrag?.fahrzeug ||
+        ""
+    ),
     plan_id: planEintrag?.id || null,
     plan_updated_at: planEintrag?.updated_at || null,
     matrix_updated_at: matrixEintrag?.updated_at || null
@@ -3206,7 +3211,9 @@ bestaetigeDplAenderung(
     fahrer,
     datum,
     istFrei ? "Frei" : "Leer",
-    "Dienst: " + daten.dienst + " | Fahrzeug: -",
+   "Dienst: " + daten.dienst +
+" | Fahrzeug: " + (leerZellenDaten.fahrzeug || "-"),
+
     async function () {
 
         try {
@@ -3216,7 +3223,7 @@ bestaetigeDplAenderung(
                     p_fahrer: leerZellenDaten.fahrer,
                     p_datum: leerZellenDaten.datum,
                     p_neuer_dienst: leerZellenDaten.dienst,
-                    p_fahrzeug: "",
+                p_fahrzeug: leerZellenDaten.fahrzeug,
                     p_plan_id: leerZellenDaten.plan_id,
                     p_plan_updated_at: leerZellenDaten.plan_updated_at,
                     p_matrix_updated_at: leerZellenDaten.matrix_updated_at
