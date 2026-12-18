@@ -5073,13 +5073,24 @@ async function abschlusspruefungStarten() {
             gruppen[eintrag.datum].push(eintrag.dienst);
         }
 
-        let html = `
-            <h3>Ergebnis</h3>
-            <p>
-                Zeitraum:
-                ${htmlSicher(von)} bis ${htmlSicher(bis)}
-            </p>
-        `;
+       let html = `
+    <div style="
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        margin-bottom:10px;
+        flex-wrap:wrap;
+    ">
+        <b style="font-size:16px;color:#245c46;">
+            Ergebnis
+        </b>
+
+        <span style="font-size:13px;color:#245c46;">
+            ${htmlSicher(von)} bis ${htmlSicher(bis)}
+        </span>
+    </div>
+`;
 
         const tage = Object.keys(gruppen).sort();
 
@@ -5101,17 +5112,33 @@ async function abschlusspruefungStarten() {
                     year: "numeric"
                 });
 
-                html += `
-                    <div style="
-                        margin-top:18px;
-                        padding:12px;
-                        background:#f1f6f8;
-                        border-radius:6px;
-                    ">
-                        <h3>${htmlSicher(datumText)}</h3>
-                        <b>Offene Dienste:</b>
-                        <ul>
-                `;
+          html += `
+    <div style="
+        margin-top:6px;
+        padding:8px 12px;
+        background:#e8f5e9;
+        border-left:4px solid #4caf50;
+        border-radius:5px;
+    ">
+        <div style="
+            font-size:14px;
+            font-weight:700;
+            color:#245c46;
+            margin-bottom:4px;
+        ">
+            ${htmlSicher(datumText)}
+        </div>
+
+        <div style="font-size:13px;">
+            <b>Offene Dienste:</b>
+        </div>
+
+        <ul style="
+            margin:4px 0 2px;
+            padding-left:22px;
+            font-size:13px;
+        ">
+`;
 
                 for (const dienst of gruppen[datum]) {
                     html += `
