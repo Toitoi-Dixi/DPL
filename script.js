@@ -5047,11 +5047,32 @@ async function abschlusspruefungStarten() {
     abschlusspruefungOeffnen();
 
     try {
-        const offeneDienste = offeneDiensteErmitteln()
-    .filter(eintrag =>
-        eintrag.datum >= von &&
-        eintrag.datum <= bis
-    );
+       const standort =
+    document.getElementById("standortFilter").value;
+
+const offeneDienste = offeneDiensteErmitteln()
+    .filter(eintrag => {
+
+        // Zeitraum prüfen
+        if (
+            eintrag.datum < von ||
+            eintrag.datum > bis
+        ) {
+            return false;
+        }
+
+        // Alle Standorte anzeigen
+        if (standort === "Alle") {
+            return true;
+        }
+
+        // Standort des Dienstes ermitteln
+        const dienst = dienste.find(d =>
+            d.bezeichnung === eintrag.dienst
+        );
+
+        return dienst?.standort === standort;
+    });
 
         // HTML-Sonderzeichen absichern
         const htmlSicher = wert =>
