@@ -5003,6 +5003,110 @@ function abschlusspruefungSchliessen() {
     document.getElementById("abschlusspruefungOverlay")
         .style.display = "none";
 }
+function abschlusspruefungDrucken() {
+
+    const ergebnis = document.getElementById(
+        "abschlusspruefungErgebnis"
+    );
+
+    if (!ergebnis) {
+        zeigeMeldung("Kein Prüfergebnis vorhanden.");
+        return;
+    }
+
+  if (!letzteAbschlusspruefung) {
+    zeigeMeldung("Noch keine Abschlussprüfung durchgeführt.");
+    return;
+}
+
+const standort = letzteAbschlusspruefung.standort;
+const von = letzteAbschlusspruefung.von;
+const bis = letzteAbschlusspruefung.bis;
+const datumDrucken = wert => {
+    const [jahr, monat, tag] = wert.split("-");
+    return `${tag}.${monat}.${jahr}`;
+};
+
+const zeitpunkt = new Date(
+    letzteAbschlusspruefung.zeitpunkt
+).toLocaleString("de-AT", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Europe/Vienna"
+});
+
+    const druckFenster = window.open("", "_blank");
+
+    if (!druckFenster) {
+        zeigeMeldung(
+            "Druckfenster wurde vom Browser blockiert."
+        );
+        return;
+    }
+
+    druckFenster.document.write(`
+        <!DOCTYPE html>
+        <html lang="de">
+        <head>
+            <meta charset="UTF-8">
+            <title>DPL Abschlussprüfung</title>
+
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    margin: 25px;
+                    color: #222;
+                }
+
+                h1 {
+                    font-size: 22px;
+                    color: #245c46;
+                }
+
+                .druckInfo {
+                    padding: 12px;
+                    background: #e8f5e9;
+                    margin-bottom: 20px;
+                    border-radius: 5px;
+                }
+
+                #inhalt {
+                    font-size: 14px;
+                }
+
+                @media print {
+                    button {
+                        display: none;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <h1>DPL V_2027 – Abschlussprüfung</h1>
+
+            <div class="druckInfo">
+                <b>Prüfung durchgeführt:</b> ${zeitpunkt}<br>
+                <b>Standort:</b> ${standort}<br>
+             <b>Zeitraum:</b> ${datumDrucken(von)} bis ${datumDrucken(bis)}
+            </div>
+
+            <div id="inhalt">
+                ${ergebnis.innerHTML}
+            </div>
+
+        </body>
+        </html>
+    `);
+
+    druckFenster.document.close();
+
+    druckFenster.onload = function () {
+        druckFenster.focus();
+        druckFenster.print();
+    };
+}
 async function abschlusspruefungOffeneDiensteLaden(von, bis) {
 
     const { data, error } = await supabaseClient
@@ -5266,6 +5370,7 @@ function abschlusspruefungFahrerOhneDienst(von, bis) {
 
     return ergebnisse;
 }
+let letzteAbschlusspruefung = null;
 async function abschlusspruefungStarten() {
 
     const von = document.getElementById("pruefungVon").value;
@@ -5286,6 +5391,12 @@ async function abschlusspruefungStarten() {
     const ergebnis = document.getElementById(
         "abschlusspruefungErgebnis"
     );
+letzteAbschlusspruefung = {
+    von: von,
+    bis: bis,
+    standort: document.getElementById("standortFilter").value,
+    zeitpunkt: new Date().toISOString()
+};
 
     ergebnis.textContent = "Offene Dienste werden geladen ...";
     abschlusspruefungOeffnen();
