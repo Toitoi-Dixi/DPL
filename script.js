@@ -5022,8 +5022,139 @@ async function abschlusspruefungOffeneDiensteLaden(von, bis) {
 
     return data || [];
 }
-function abschlusspruefungFahrerOhneDienst(von, bis) {
+function abschlusspruefungFahrerOhneFahrzeug(von, bis) {
 
+    const ergebnisse = [];
+
+    const standort =
+        document.getElementById("standortFilter").value;
+
+    const start = new Date(von + "T00:00:00");
+    const ende = new Date(bis + "T00:00:00");
+
+    const hatFahrzeug = wert =>
+        wert !== null &&
+        wert !== undefined &&
+        String(wert).trim() !== "";
+
+    for (
+        let tag = new Date(start);
+        tag <= ende;
+        tag.setDate(tag.getDate() + 1)
+    ) {
+
+        const datum =
+            tag.getFullYear() + "-" +
+            String(tag.getMonth() + 1).padStart(2, "0") + "-" +
+            String(tag.getDate()).padStart(2, "0");
+
+        const wochentag = [
+            "Sonntag", "Montag", "Dienstag",
+            "Mittwoch", "Donnerstag",
+            "Freitag", "Samstag"
+        ][tag.getDay()];
+
+        const istFeiertag =
+            !!oesterreichischerFeiertag(tag);
+
+        for (const fahrer of fahrerStammdaten) {
+
+            if (
+                standort !== "Alle" &&
+                fahrer.standort !== standort
+            ) {
+                continue;
+            }
+
+            // Abwesenheiten ausschließen
+            if (findeFehlzeit(fahrer.name, datum)) {
+                continue;
+            }
+
+            const eintrag =
+                plan[getKey(fahrer.name, datum)];
+
+            if (
+                eintrag?.art === "Frei" ||
+                istAbwesenheit(eintrag?.art)
+            ) {
+                continue;
+            }
+
+            const matrix = wochenmatrix.find(m =>
+                m.fahrer === fahrer.name &&
+                m.wochentag === wochentag
+            );
+
+            // Reguläre Einteilung feststellen
+            let hatRegulaerenDienst = false;
+            let fahrzeug = "";
+
+            if (eintrag) {
+
+                hatRegulaerenDienst =
+                    eintrag.art === "Dienst" &&
+                    !!eintrag.dienst;
+
+                fahrzeug = eintrag.fahrzeug || "";
+
+            } else if (!istFeiertag) {
+
+                hatRegulaerenDienst =
+                    !!matrix?.dienst;
+
+                fahrzeug = matrix?.fahrzeug || "";
+            }
+
+            // Aktive Dienstteilung berücksichtigen
+            const teilung = aktiveDienstteilungen.find(t =>
+                t.datum === datum &&
+                t.status === "Aktiv" &&
+                (
+                    t.fahrer1 === fahrer.name ||
+                    t.fahrer2 === fahrer.name
+                )
+            );
+
+            if (teilung) {
+
+                const teilungsFahrzeug =
+                    teilung.fahrer1 === fahrer.name
+                        ? teilung.fahrzeug1
+                        : teilung.fahrzeug2;
+
+                // Fahrzeug aus Teilung oder Fahrerzelle
+                if (
+                    !hatFahrzeug(teilungsFahrzeug) &&
+                    !hatFahrzeug(fahrzeug)
+                ) {
+                    ergebnisse.push({
+                        datum: datum,
+                        fahrer: fahrer.name
+                    });
+                }
+
+                continue;
+            }
+
+            // Nur reguläre Dienste prüfen
+            if (
+                hatRegulaerenDienst &&
+                !hatFahrzeug(fahrzeug)
+            ) {
+                ergebnisse.push({
+                    datum: datum,
+                    fahrer: fahrer.name
+                });
+            }
+        }
+    }
+
+    return ergebnisse;
+}
+function abschlusspruefungFahrerOhneDienst(von, bis) {
+const fahrerOhneFahrzeug =
+    abschlusspruefungFahrerOhneFahrzeug(von, bis);
     const ergebnisse = [];
 
     const standort =
@@ -5201,15 +5332,16 @@ const fahrerOhneDienst =
         // Dienste nach Datum gruppieren
    // Ergebnisse gemeinsam nach Datum gruppieren
 const gruppen = {};
-
 function gruppeAnlegen(datum) {
     if (!gruppen[datum]) {
         gruppen[datum] = {
             offeneDienste: [],
-            fahrerOhneDienst: []
+            fahrerOhneDienst: [],
+            fahrerOhneFahrzeug: []
         };
     }
 }
+
 
 // Offene Dienste übernehmen
 for (const eintrag of offeneDienste) {
@@ -5225,6 +5357,14 @@ for (const eintrag of fahrerOhneDienst) {
     gruppeAnlegen(eintrag.datum);
 
     gruppen[eintrag.datum].fahrerOhneDienst.push(
+        eintrag.fahrer
+    );
+}
+// Fahrer ohne Fahrzeug übernehmen
+for (const eintrag of fahrerOhneFahrzeug) {
+    gruppeAnlegen(eintrag.datum);
+
+    gruppen[eintrag.datum].fahrerOhneFahrzeug.push(
         eintrag.fahrer
     );
 }
@@ -5347,7 +5487,25 @@ if (tage.length === 0) {
 
             html += `</ul>`;
         }
+// Fahrer ohne Fahrzeug anzeigen
+if (gruppen[datum].fahrerOhneFahrzeug.length > 0) {
 
+    html += `
+        <b>Fahrer ohne Fahrzeug:</b>
+        <ul style="
+            margin:4px 0 2px;
+            padding-left:22px;
+        ">
+    `;
+
+    for (const fahrer of gruppen[datum].fahrerOhneFahrzeug) {
+        html += `
+            <li>${htmlSicher(fahrer)}</li>
+        `;
+    }
+
+    html += `</ul>`;
+}
         html += `</div>`;
     }
 }
