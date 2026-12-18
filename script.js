@@ -2867,6 +2867,7 @@ zielSpalte.appendChild(element);
 
 }
 let dragDropDaten = null;
+let dienstVerschiebeDaten = null;
 function dienstVerschiebenStarten(event, quellfahrer, datum, dienst) {
 
     if (!quellfahrer || !datum || !dienst) {
@@ -2936,6 +2937,7 @@ if (daten.quellfahrer === fahrer) {
     );
     return;
 }
+
         const sperrenErfolgreich = await verschiebeSperrenSetzen(
     daten.quellfahrer,
     fahrer,
@@ -2945,7 +2947,60 @@ if (daten.quellfahrer === fahrer) {
 if (!sperrenErfolgreich) {
     return;
 }
+        dienstVerschiebeDaten = {
+    quellfahrer: daten.quellfahrer,
+    zielfahrer: fahrer,
+    datum: datum,
+    dienst: daten.dienst
+};
+ const zielKey = getKey(fahrer, datum);
+const zielPlan = plan[zielKey];
 
+const zielWochentag = [
+    "Sonntag",
+    "Montag",
+    "Dienstag",
+    "Mittwoch",
+    "Donnerstag",
+    "Freitag",
+    "Samstag"
+][new Date(datum + "T00:00:00").getDay()];
+
+const zielMatrix = wochenmatrix.find(w =>
+    w.fahrer === fahrer &&
+    w.wochentag === zielWochentag
+);
+
+let zielDienst = "";
+
+if (zielPlan) {
+    if (zielPlan.art === "Dienst") {
+        zielDienst = zielPlan.dienst || "";
+    }
+} else if (!oesterreichischerFeiertag(
+    new Date(datum + "T00:00:00")
+)) {
+    zielDienst = zielMatrix?.dienst || "";
+}       
+ if (zielDienst) {
+
+    console.log("Belegte Zielzelle erkannt:", {
+        quellfahrer: daten.quellfahrer,
+        zielfahrer: fahrer,
+        datum: datum,
+        bisherigerDienst: zielDienst,
+        neuerDienst: daten.dienst
+    });
+
+    zeigeMeldung(
+        "Belegte Zielzelle erkannt. Optionsfenster wird vorbereitet."
+    );
+
+    await verschiebeSperrenFreigeben();
+    dienstVerschiebeDaten = null;
+
+    return;
+}       
 bestaetigeDplAenderung(
     daten.quellfahrer,
     datum,
