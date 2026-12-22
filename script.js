@@ -3026,9 +3026,10 @@ try {
             error
         );
 
-        zeigeMeldung(
-            "Dienstverschiebung noch nicht freigegeben."
-        );
+     zeigeMeldung(
+    "Dienst konnte nicht verschoben werden: " +
+    (error.message || "Unbekannter Fehler.")
+);
 
         return;
     }
