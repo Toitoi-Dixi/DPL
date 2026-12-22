@@ -433,6 +433,16 @@ function zeigeMeldung(text) {
 
     }, 6000);
 }
+function toggleErweitert() {
+    const menu = document.getElementById("erweitertMenu");
+
+    if (!menu) return;
+
+    menu.style.display =
+        menu.style.display === "none"
+            ? "block"
+            : "none";
+}
 function toggleAdmin() {
     if (aktuelleBenutzerRolle !== "admin") {
         return;
