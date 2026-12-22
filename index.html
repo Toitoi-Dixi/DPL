@@ -85,16 +85,6 @@
 
         <h3>Menü</h3>
 
-      
-         <button onclick="fahrerInfo()">
-             Fahrer Info
-        </button>
-           <button onclick="fahrzeugInfo()">
-             Fahrzeug Info
-        </button>
-        <button onclick="fahrerStatusAendern()">
-            Fahrer Status ändern
-        </button>
         <hr>
         <button
     onclick="fehlzeitErfassen()">
@@ -108,6 +98,25 @@
     Aktuell Abwesend
 
 </button>   
+        <hr>
+
+<button
+    type="button"
+    onclick="toggleErweitert()"
+>
+    ⚙ Erweitert ▼
+</button>
+
+<div id="erweitertMenu" style="display:none;">
+       <button onclick="fahrerInfo()">
+             Fahrer Info
+        </button>
+           <button onclick="fahrzeugInfo()">
+             Fahrzeug Info
+        </button>
+        <button onclick="fahrerStatusAendern()">
+            Fahrer Status ändern
+        </button>
        <button
     type="button"
     onclick="matrixVerwaltungOeffnen()">
@@ -115,17 +124,7 @@
     📋 Wochenmatrix verwalten
 
 </button>
- <button
-    type="button"
-    onclick="meineLetzteAktionAnzeigen()">
-
-    ↩️ Meine letzten 10 Aktionen
-
-</button>
-
- <hr>
-
-<button id="btnFuhrpark" onclick="toggleFuhrpark()" style="display:none;">
+    <button id="btnFuhrpark" onclick="toggleFuhrpark()" style="display:none;">
 
     🚚 Fuhrpark ▼
 
@@ -147,9 +146,6 @@
     </button>
 
 </div>
-
-<hr>
-
 <button id="btnAdmin" onclick="toggleAdmin()" style="display:none;">
 
     ⚙ Admin ▼
@@ -178,7 +174,18 @@
     </button>
 
 </div>    
-    </div>
+</div>
+    
+ <button
+    type="button"
+    onclick="meineLetzteAktionAnzeigen()">
+
+    ↩️ Meine letzten 10 Aktionen
+
+</button>
+
+ <hr>
+ </div>
     <div class="planbereich">
 
         <table>
