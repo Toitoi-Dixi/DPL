@@ -988,10 +988,10 @@ Schließen
         placeholder="Passwort"
     >
 
-    <button type="button" id="loginButton">
+    <button type="button" id="loginButton"
+        style="margin-botton:10px";>
     Anmelden
 </button>
-<br>
 <button
     type="button"
     id="passwortVergessenButton"
@@ -1003,7 +1003,19 @@ Schließen
 <p id="loginFehler"></p>
 </div>
     <!-- Fenster zum Zurücksetzen des Passworts -->
-<div id="passwortResetBereich" style="display:none;">
+<div id="passwortResetBereich" style="
+    display:none;
+    width:90%;
+    max-width:480px;
+    margin:60px auto;
+    padding:30px;
+    box-sizing:border-box;
+    background:#ffffff;
+    border-radius:12px;
+    box-shadow:0 4px 18px rgba(0,0,0,0.18);
+    text-align:center;
+    font-size:18px;
+">
 
     <h2>Neues Passwort festlegen</h2>
 
@@ -1011,26 +1023,58 @@ Schließen
         Bitte gib dein neues Passwort ein.
     </p>
 
-    <input
-        type="password"
-        id="neuesPasswort"
-        placeholder="Neues Passwort"
-        autocomplete="new-password"
-    >
+<input
+    type="password"
+    id="neuesPasswort"
+    placeholder="Neues Passwort"
+    autocomplete="new-password"
+    style="
+        display:block;
+        width:100%;
+        box-sizing:border-box;
+        padding:14px;
+        margin:12px 0;
+        font-size:18px;
+        border:1px solid #aaa;
+        border-radius:8px;
+    "
+>
 
-    <input
-        type="password"
-        id="neuesPasswortWiederholen"
-        placeholder="Passwort wiederholen"
-        autocomplete="new-password"
-    >
+<input
+    type="password"
+    id="neuesPasswortWiederholen"
+    placeholder="Passwort wiederholen"
+    autocomplete="new-password"
+    style="
+        display:block;
+        width:100%;
+        box-sizing:border-box;
+        padding:14px;
+        margin:12px 0;
+        font-size:18px;
+        border:1px solid #aaa;
+        border-radius:8px;
+    "
+>
+<button
+    type="button"
+    onclick="neuesPasswortSpeichern()"
+    style="
+        width:100%;
+        padding:14px 20px;
+        margin-top:14px;
+        font-size:18px;
+        font-weight:600;
+        background:#2563eb;
+        color:white;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+    "
+>
+    Passwort speichern
+</button>
 
-    <button
-        type="button"
-        onclick="neuesPasswortSpeichern()"
-    >
-        Passwort speichern
-    </button>
 
     <p id="passwortResetMeldung"></p>
 
