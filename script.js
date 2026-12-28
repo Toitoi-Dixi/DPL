@@ -65,6 +65,33 @@ document.getElementById("loginPasswort").value = "";
 
     return true;
 }
+async function passwortVergessen() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const meldung = document.getElementById("loginFehler");
+
+    if (!email) {
+        meldung.textContent =
+            "Bitte zuerst deine E-Mail-Adresse eingeben.";
+        return;
+    }
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        {
+            redirectTo: "https://toitoi-dixi.github.io/DPL/"
+        }
+    );
+
+    if (error) {
+        console.error("Passwort-Wiederherstellung:", error);
+        meldung.textContent =
+            "Die Anfrage konnte nicht gesendet werden. Bitte später erneut versuchen.";
+        return;
+    }
+
+    meldung.textContent =
+        "Falls die E-Mail-Adresse registriert ist, erhältst du einen Link zum Zurücksetzen deines Passworts.";
+}
 async function benutzerAnmelden() {
     const email = document.getElementById("loginEmail").value.trim();
     const passwort = document.getElementById("loginPasswort").value;
