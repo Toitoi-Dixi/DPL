@@ -11,7 +11,21 @@ const supabaseClient =
     );
 supabaseClient.auth.onAuthStateChange((event, session) => {
 
-  
+  // Passwort-Wiederherstellung erkennen
+if (event === "PASSWORD_RECOVERY" && session) {
+
+    document.getElementById("loginBereich")
+        .style.display = "none";
+
+    document.getElementById("dienstplanBereich")
+        .style.display = "none";
+
+    document.getElementById("passwortResetBereich")
+        .style.display = "block";
+
+    return;
+}
+
 
     if (!aktuelleBenutzerId) {
         return;
@@ -65,6 +79,75 @@ document.getElementById("loginPasswort").value = "";
 
     return true;
 }
+async function neuesPasswortSpeichern() {
+
+    const passwort =
+        document.getElementById("neuesPasswort").value;
+
+    const wiederholung =
+        document.getElementById("neuesPasswortWiederholen").value;
+
+    const meldung =
+        document.getElementById("passwortResetMeldung");
+
+ if (
+    passwort.length < 8 ||
+    !/[A-Z]/.test(passwort) ||
+    !/[a-z]/.test(passwort) ||
+    !/[0-9]/.test(passwort)
+) {
+    meldung.textContent =
+        "Das Passwort muss mindestens 8 Zeichen, " +
+        "einen Großbuchstaben, einen Kleinbuchstaben " +
+        "und eine Zahl enthalten.";
+    return;
+}
+
+    if (passwort !== wiederholung) {
+        meldung.textContent =
+            "Die beiden Passwörter stimmen nicht überein.";
+        return;
+    }
+
+    const { error } = await supabaseClient.auth.updateUser({
+        password: passwort
+    });
+
+    if (error) {
+        console.error("Passwortänderung:", error);
+
+        meldung.textContent =
+            "Das Passwort konnte nicht gespeichert werden.";
+        return;
+    }
+
+    document.getElementById("neuesPasswort").value = "";
+    document.getElementById("neuesPasswortWiederholen").value = "";
+
+   const { error: abmeldeFehler } =
+    await supabaseClient.auth.signOut();
+
+if (abmeldeFehler) {
+    console.error("Abmeldung nach Passwortänderung:", abmeldeFehler);
+    meldung.textContent =
+        "Passwort gespeichert. Bitte die Seite neu laden und anmelden.";
+    return;
+}
+
+document.getElementById("passwortResetBereich")
+    .style.display = "none";
+
+document.getElementById("dienstplanBereich")
+    .style.display = "none";
+
+document.getElementById("loginBereich")
+    .style.display = "block";
+
+document.getElementById("loginPasswort").value = "";
+
+document.getElementById("loginFehler").textContent =
+    "Passwort erfolgreich geändert. Bitte neu anmelden.";
+
 async function passwortVergessen() {
     const email = document.getElementById("loginEmail").value.trim();
     const meldung = document.getElementById("loginFehler");
