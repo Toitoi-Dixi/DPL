@@ -147,7 +147,7 @@ document.getElementById("loginPasswort").value = "";
 
 document.getElementById("loginFehler").textContent =
     "Passwort erfolgreich geändert. Bitte neu anmelden.";
-
+}
 async function passwortVergessen() {
     const email = document.getElementById("loginEmail").value.trim();
     const meldung = document.getElementById("loginFehler");
