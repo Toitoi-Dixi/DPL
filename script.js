@@ -1969,6 +1969,200 @@ document.addEventListener("click", function (event) {
         menue.style.display = "none";
     }
 });
+async function entfernenAuswahl(aktion) {
+
+    if (!["dienst", "fahrzeug", "beides"].includes(aktion)) {
+        return;
+    }
+
+    const key = getKey(
+        aktuellerFahrer,
+        aktuellesDatum
+    );
+
+const eintrag = plan[key];
+
+const tag = new Date(aktuellesDatum + "T00:00:00");
+
+const wochentag = [
+    "Sonntag", "Montag", "Dienstag",
+    "Mittwoch", "Donnerstag",
+    "Freitag", "Samstag"
+][tag.getDay()];
+
+const matrixEintrag = wochenmatrix.find(m =>
+    m.fahrer === aktuellerFahrer &&
+    m.wochentag === wochentag
+);
+
+const istFeiertag = !!oesterreichischerFeiertag(tag);
+
+let dienst = "";
+let fahrzeug = "";
+
+if (eintrag?.art === "Dienst") {
+
+    dienst = eintrag.dienst || "";
+    fahrzeug = eintrag.fahrzeug || "";
+
+} else if (eintrag?.art === "Leer") {
+
+    // Bereits entfernter Dienst bleibt gespeichert,
+    // darf aber nicht erneut als eingeteilt gelten.
+    dienst = "";
+    fahrzeug = eintrag.fahrzeug || "";
+
+} else if (!eintrag && !istFeiertag) {
+
+    dienst = matrixEintrag?.dienst || "";
+    fahrzeug = matrixEintrag?.fahrzeug || "";
+
+}
+
+
+const hatDienst = !!dienst;
+const hatFahrzeug = !!fahrzeug;
+// Dienstbezeichnung für die offene-Dienste-Ermittlung erhalten
+const urspruenglicherDienst =
+    eintrag?.dienst ||
+    dienst ||
+    "";
+if (aktion === "dienst" && !hatDienst) {
+    zeigeMeldung("Kein Dienst vorhanden.");
+    await entfernenAuswahlAbbrechen();
+    return;
+}
+
+if (aktion === "fahrzeug" && !hatFahrzeug) {
+    zeigeMeldung("Kein Fahrzeug vorhanden.");
+    await entfernenAuswahlAbbrechen();
+    return;
+}
+
+if (aktion === "beides" && !hatDienst && !hatFahrzeug) {
+    zeigeMeldung("Kein Eintrag vorhanden.");
+    await entfernenAuswahlAbbrechen();
+    return;
+}
+
+// Vor jeder Änderung bestehende Zellensperre prüfen
+const { data: hatSperre, error: sperrFehler } =
+    await supabaseClient.rpc("dpl_hat_sperre", {
+        p_fahrer: aktuellerFahrer,
+        p_datum: aktuellesDatum
+    });
+
+if (sperrFehler || hatSperre !== true) {
+    console.error("Sperrprüfung:", sperrFehler);
+
+    zeigeMeldung(
+        "Entfernen nicht möglich: Bearbeitungssperre fehlt."
+    );
+
+    await entfernenAuswahlAbbrechen();
+    return;
+}
+    // Neue Zellwerte entsprechend der Auswahl
+const daten = {
+    fahrer: aktuellerFahrer,
+    datum: aktuellesDatum,
+    art: aktion === "fahrzeug" && hatDienst ? "Dienst" : "Leer",
+    dienst: urspruenglicherDienst,
+    fahrzeug: aktion === "dienst" ? fahrzeug : ""
+};
+   try {
+
+    let ergebnis;
+
+    if (eintrag?.id) {
+
+        ergebnis = await supabaseClient
+            .from("Planung")
+            .update(daten)
+            .eq("id", eintrag.id);
+
+    } else {
+
+        ergebnis = await supabaseClient
+            .from("Planung")
+            .insert([daten]);
+
+    }
+
+    if (ergebnis.error) {
+        console.error(
+            "Fehler beim Entfernen:",
+            ergebnis.error
+        );
+
+        zeigeMeldung(
+            "Entfernen konnte nicht gespeichert werden."
+        );
+
+        return;
+    }
+
+    await ladePlanung();
+    await ladeGespeicherteOffeneDienste();
+    ladePlan();
+
+    document.getElementById("entfernenAuswahlOverlay")
+        .style.display = "none";
+
+    schliessenModal();
+
+    const meldungen = {
+        dienst: "Dienst entfernt.",
+        fahrzeug: "Fahrzeug entfernt.",
+        beides: "Dienst und Fahrzeug entfernt."
+    };
+
+    zeigeMeldung(meldungen[aktion]);
+
+} catch (error) {
+
+    console.error("Entfernen fehlgeschlagen:", error);
+
+    zeigeMeldung(
+        "Fehler beim Entfernen. Bitte erneut versuchen."
+    );
+
+} finally {
+
+    await entfernenSperreFreigeben();
+
+}
+}
+async function entfernenSperreFreigeben() {
+
+    if (!kontextEntfernenAktiv) {
+        return;
+    }
+
+    kontextEntfernenAktiv = false;
+
+    const { error } = await supabaseClient.rpc(
+        "dpl_zelle_freigeben",
+        {
+            p_fahrer: aktuellerFahrer,
+            p_datum: aktuellesDatum
+        }
+    );
+
+    if (error) {
+        console.error(
+            "Sperre konnte nicht freigegeben werden:",
+            error
+        );
+    }
+}
+async function entfernenAuswahlAbbrechen() {
+
+    document.getElementById("entfernenAuswahlOverlay")
+        .style.display = "none";
+
+    await entfernenSperreFreigeben();
+}
 function entferneEintrag() {
 // Gespeicherte Abwesenheiten nur über die Fehlzeitenverwaltung entfernen
 const fehlzeit = findeFehlzeit(
@@ -2009,7 +2203,12 @@ if (fehlzeit) {
     const eintrag = plan[key];
 
     const istFrei = eintrag?.art === "Frei";
-
+// Bei normalen Einträgen Entfernen-Auswahl anzeigen
+if (!istFrei) {
+    document.getElementById("entfernenAuswahlOverlay")
+        .style.display = "flex";
+    return;
+}
     zeigeKonflikt(
         istFrei ? "Frei entfernen" : "Eintrag entfernen",
         istFrei
