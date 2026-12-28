@@ -631,6 +631,46 @@ Schließen
     </div>
 
 </div> 
+    <!-- Auswahl zum Entfernen von Dienst und Fahrzeug -->
+<div id="entfernenAuswahlOverlay"
+     class="modalOverlay"
+     style="display:none;">
+
+    <div class="modal">
+
+        <h2>Eintrag entfernen</h2>
+
+        <p>
+            Was möchtest du aus dieser Fahrerzelle entfernen?
+        </p>
+
+        <div class="modalButtons"
+             style="display:flex; flex-direction:column; gap:10px;">
+
+            <button type="button"
+                    onclick="entfernenAuswahl('dienst')">
+                Nur Dienst entfernen
+            </button>
+
+            <button type="button"
+                    onclick="entfernenAuswahl('fahrzeug')">
+                Nur Fahrzeug entfernen
+            </button>
+
+            <button type="button"
+                    onclick="entfernenAuswahl('beides')">
+                Dienst und Fahrzeug entfernen
+            </button>
+
+            <button type="button"
+                    onclick="entfernenAuswahlAbbrechen()">
+                Abbrechen
+            </button>
+
+        </div>
+
+    </div>
+</div>
     <div id="letzteAktionOverlay"
      class="modalOverlay"
      style="display:none;">
