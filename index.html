@@ -1002,6 +1002,39 @@ Schließen
 
 <p id="loginFehler"></p>
 </div>
+    <!-- Fenster zum Zurücksetzen des Passworts -->
+<div id="passwortResetBereich" style="display:none;">
+
+    <h2>Neues Passwort festlegen</h2>
+
+    <p>
+        Bitte gib dein neues Passwort ein.
+    </p>
+
+    <input
+        type="password"
+        id="neuesPasswort"
+        placeholder="Neues Passwort"
+        autocomplete="new-password"
+    >
+
+    <input
+        type="password"
+        id="neuesPasswortWiederholen"
+        placeholder="Passwort wiederholen"
+        autocomplete="new-password"
+    >
+
+    <button
+        type="button"
+        onclick="neuesPasswortSpeichern()"
+    >
+        Passwort speichern
+    </button>
+
+    <p id="passwortResetMeldung"></p>
+
+</div>
     <!-- Ergebnisfenster Abschlussprüfung -->
 <div id="abschlusspruefungOverlay"
      class="modalOverlay"
