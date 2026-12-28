@@ -1970,7 +1970,37 @@ document.addEventListener("click", function (event) {
     }
 });
 function entferneEintrag() {
+// Gespeicherte Abwesenheiten nur über die Fehlzeitenverwaltung entfernen
+const fehlzeit = findeFehlzeit(
+    aktuellerFahrer,
+    aktuellesDatum
+);
 
+if (fehlzeit) {
+    zeigeMeldung(
+        "Abwesenheit kann hier nicht entfernt werden. " +
+        "Bitte die Fehlzeitenverwaltung verwenden."
+    );
+       if (kontextEntfernenAktiv) {
+        kontextEntfernenAktiv = false;
+
+        supabaseClient.rpc(
+            "dpl_zelle_freigeben",
+            {
+                p_fahrer: aktuellerFahrer,
+                p_datum: aktuellesDatum
+            }
+        ).then(({ error }) => {
+            if (error) {
+                console.error(
+                    "Sperre konnte nicht freigegeben werden:",
+                    error
+                );
+            }
+        });
+    }
+    return;
+}
     const key = getKey(
         aktuellerFahrer,
         aktuellesDatum
