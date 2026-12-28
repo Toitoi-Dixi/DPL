@@ -191,7 +191,10 @@ function findeFahrzeugKonflikt(fahrzeug, datum, aktuellerFahrer) {
     ][new Date(datum + "T00:00:00").getDay()];
 
     for (const fahrer of fahrerStammdaten) {
-
+// Mitarbeiter aus Dispo/Fuhrpark nicht prüfen
+if (fahrer.standort?.trim() === "Dispo/ Fuhrpark") {
+    continue;
+}
         if (fahrer.name === aktuellerFahrer) {
             continue;
         }
@@ -5310,6 +5313,10 @@ function abschlusspruefungFahrerOhneDienst(von, bis) {
         ][wochentagNummer];
 
         for (const fahrer of fahrerStammdaten) {
+// Mitarbeiter aus Dispo/Fuhrpark nicht prüfen
+if (fahrer.standort?.trim() === "Dispo/ Fuhrpark") {
+    continue;
+}
 
             // Standort berücksichtigen
             if (
