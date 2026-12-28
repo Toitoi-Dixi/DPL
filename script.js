@@ -176,6 +176,12 @@ async function passwortVergessen() {
         "Falls die E-Mail-Adresse registriert ist, erhältst du einen Link zum Zurücksetzen deines Passworts.";
 }
 async function benutzerAnmelden() {
+    if (
+    document.getElementById("passwortResetBereich")
+        .style.display === "block"
+) {
+    return;
+}
     const email = document.getElementById("loginEmail").value.trim();
     const passwort = document.getElementById("loginPasswort").value;
 
