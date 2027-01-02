@@ -3194,20 +3194,29 @@ container.appendChild(wochenContainer);
 
         element.appendChild(datumAnzeige);
         element.appendChild(dienstAnzeige);
+element.addEventListener("dragstart", function(event) {
 
-        element.addEventListener("dragstart", function(event) {
+    event.dataTransfer.setData(
+        "text/plain",
+        JSON.stringify({
+            datum: eintrag.datum,
+            dienst: eintrag.dienst
+        })
+    );
 
-            event.dataTransfer.setData(
-                "text/plain",
-                JSON.stringify({
-                    datum: eintrag.datum,
-                    dienst: eintrag.dienst
-                })
-            );
+    event.dataTransfer.effectAllowed = "move";
 
-            event.dataTransfer.effectAllowed = "move";
+    // Dienst wurde aufgenommen
+    document.body.classList.add("dienst-wird-gezogen");
 
-        });
+});
+
+element.addEventListener("dragend", function() {
+
+    // Drag-and-drop beendet oder abgebrochen
+    document.body.classList.remove("dienst-wird-gezogen");
+
+});
 
  const datumObjekt = new Date(
     eintrag.datum + "T00:00:00"
