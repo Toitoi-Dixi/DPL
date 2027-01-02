@@ -686,3 +686,13 @@ button[onclick^="teilungTeilInfoUmschalten"] {
     font-size: 12px;
     font-weight: bold;
 }
+/* Mauszeiger beim Verschieben von Diensten */
+
+[draggable="true"] {
+    cursor: pointer;
+}
+
+body.dienst-wird-gezogen,
+body.dienst-wird-gezogen * {
+    cursor: grabbing !important;
+}
