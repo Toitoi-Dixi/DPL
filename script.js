@@ -550,7 +550,7 @@ function zeigeMeldung(text) {
         meldung.style.display =
             "none";
 
-    }, 6000);
+    }, 4000);
 }
 function toggleErweitert() {
     const menu = document.getElementById("erweitertMenu");
